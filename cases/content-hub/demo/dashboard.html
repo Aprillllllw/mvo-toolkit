@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Hub Demo</title>
+<meta name="claude:search" content="A demo dashboard for a one-person content team run by AI agents, with sample data. You browse news cards, daily decision cards, research requests and post stats, and mark items to chase or skip. Clean light layout with a side rail and metric tiles, like a creator analytics and editorial command center.">
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+:root{--bg:#F5F5F3;--card:#fff;--fg:#151619;--fg-2:#757983;--fg-3:#8e929b;--hair:#E8E8E4;--fill:#EFEFED;--fill-2:#F8F8F6;--accent:#151619;--accent-soft:#FAF0F4;--green:#356B4E;--green-soft:#EAF5EE;--orange:#8A6040;--orange-soft:#F7F0E8;--red:#9E5557;--red-soft:#FAF0EF;--purple:#715599;--purple-soft:#F4F0FA;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 var(--font);-webkit-font-smoothing:antialiased}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.5}[hidden]{display:none!important}button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #9B6179;outline-offset:3px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:-.025em}h2{font-size:14px;font-weight:700}h3{font-size:13px}button{border:0;background:transparent}.titlebar{height:30px;position:fixed;inset:0 0 auto 58px;z-index:5;-webkit-app-region:drag;font-size:10px;color:var(--fg-3);text-align:center;pointer-events:none}.rail{position:fixed;inset:0 auto 0 0;width:58px;background:white;border-right:1px solid var(--hair);display:flex;align-items:center;flex-direction:column;padding:20px 0;z-index:6}.logo-sq,.avatar-dot{width:32px;height:32px;border-radius:9px;background:var(--fg);color:#fff;display:grid;place-items:center;font:800 12px var(--mono)}.logo-sq{margin-bottom:26px}.avatar-dot{margin-top:auto;border-radius:50%}.rail-nav{display:flex;flex-direction:column;gap:10px}.rail-btn{width:36px;height:36px;border-radius:9px;color:#91959e;display:grid;place-items:center}.rail-btn.active{background:var(--fg);color:#fff}.rail-demo{margin-top:8px;border-top:1px solid #ECECE8;border-radius:0 0 9px 9px;padding-top:6px;height:42px}.rail-demo.on{background:#FAF0F4;color:#9B6179;border-radius:9px;box-shadow:inset 0 0 0 1px #D8A6BC}.wrap{padding:26px 26px 24px;margin-left:58px}.gate{margin:100px auto;max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}.gate p{color:var(--fg-2)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px;flex-shrink:0}.greet-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.sub{font:11px var(--mono);color:var(--fg-3)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.seg{display:inline-flex;background:white;border:1px solid #e6e6e2;border-radius:9px;padding:3px;gap:2px}.seg button{font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;color:var(--fg-2);white-space:nowrap}.seg button[aria-pressed=true],.btn[aria-pressed=true]{background:var(--fg);color:white}.btn{border:1px solid #e3e3de;border-radius:7px;background:white;padding:4px 9px;font-size:11.5px;font-weight:600}.btn.primary{background:var(--fg);border-color:var(--fg);color:white}.muted{font-size:11px;color:var(--fg-2)}.chip{display:inline-flex;align-items:center;white-space:nowrap;border-radius:5px;background:var(--fill);color:#5c616b;font-size:10.5px;padding:1px 6px;font-weight:600}.chip.hot{background:#FAF0F4;color:#9B6179}.chip.ip{background:var(--purple-soft);color:var(--purple)}.chip.app{background:var(--orange-soft);color:var(--orange)}.chip.ok{background:var(--green-soft);color:var(--green)}.chip.err{background:var(--red-soft);color:var(--red)}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:5px}.time{font:10.5px var(--mono);color:var(--fg-3);white-space:nowrap}.health{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:20px;color:#646973;font-size:11px;flex-shrink:0;min-height:20px}.health>span{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.health .read-error{max-width:420px}.dot{display:inline-block;width:6px;height:6px;border-radius:2px;background:var(--fg-3);margin-right:5px}.dot.ok{background:#7BC49B}.dot.warn{background:#D9AF8E}.dot.bad{background:#D99E9E}.kpi-group-bar{display:grid;grid-template-columns:1fr 1fr;gap:30px;font:700 10px var(--mono);letter-spacing:.08em;color:var(--fg-2);margin-bottom:8px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 12px repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}.kpi{background:white;border:1px solid var(--hair);border-radius:13px;padding:12px 12px 10px;min-width:0;height:108px;display:grid;grid-template-rows:14px 1fr 22px;row-gap:6px;overflow:hidden}.kpi-sep{border-right:1px solid var(--hair);margin:18px 5px}.kpi.hero-black{background:linear-gradient(135deg,#1a1c21,#111215);border-color:#151619;color:white;box-shadow:0 6px 16px #11121521}.kpi.grow{border-color:#d5d6da}.kpi-title{font:700 10.5px var(--mono);letter-spacing:.04em;color:var(--fg-2);display:flex;justify-content:space-between;gap:5px}.kpi-title::after{content:"";width:5px;height:5px;background:currentColor;border-radius:1px;flex-shrink:0;margin-top:4px}.kpi-mid{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0}.kpi-val{font:800 25px/1.1 var(--mono);letter-spacing:-.035em;white-space:nowrap}.kpi-foot{border-top:1px solid #F2F2EF;padding-top:6px;font-size:10px;line-height:14px;color:var(--fg-2);display:flex;gap:6px;flex-wrap:nowrap;justify-content:space-between;min-width:0}.kpi-foot>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.kpi-foot>span:last-child{flex-shrink:0;max-width:60%}.kpi-title{white-space:nowrap;overflow:hidden}.kpi.hero-black .kpi-title,.kpi.hero-black .kpi-foot{color:#a8adb8}.kpi.hero-black .kpi-foot{border-color:#ffffff1a}.ticks{display:flex;align-items:flex-end;gap:2px;height:22px}.ticks i{width:2px;background:#dcdde1;border-radius:1px}.ticks i:last-child{background:#151619}.hero-black .ticks i{background:#ffffff38}.hero-black .ticks i:last-child{background:#ECC7D6}.kpi-foot .positive{color:var(--green)}.hero-black .kpi-foot .positive{color:#ECC7D6}.mid-grid,.bot-grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.card{background:white;border:1px solid var(--hair);border-radius:15px;padding:16px 18px;min-width:0;display:flex;flex-direction:column}.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.card-title-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mini-tabs{background:#F2F2EF}.chart-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.chart-hero-stat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.chart-big{font:800 24px var(--mono);letter-spacing:-.03em}.chart-legend{display:flex;gap:12px;font-size:10px;color:var(--fg-2);flex-wrap:wrap}.chart-legend i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:2px}.chart svg{width:100%;height:auto;display:block}.chart{position:relative;min-height:220px}.chart-note{font-size:10px;color:var(--fg-3);margin-top:8px}.chart-callouts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;min-height:0}.callout{background:var(--fill-2);border:1px solid var(--hair);border-radius:9px;padding:7px 10px;font-size:10px;flex:1;min-width:160px}.callout.peak{background:var(--fg);color:white;border-color:var(--fg)}.callout strong{display:block;font:700 10px var(--mono);margin-bottom:3px}.callout.peak strong{color:#ECC7D6}.callout .clamp{color:inherit;opacity:.8;-webkit-line-clamp:1}.chart-tooltip{position:fixed;max-width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:2;background:var(--fg);color:white;border-radius:9px;padding:10px;font-size:11px;box-shadow:0 4px 16px #0002;pointer-events:none}.chart-tooltip a{pointer-events:auto;text-decoration:underline;display:inline-block;margin-top:5px}.hot-list{flex:1;min-height:260px;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent)}.hot-track{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:0}.hot-track.run{animation:hotUp var(--dur,60s) linear infinite}.hot-list:hover .hot-track,.hot-list:focus-within .hot-track{animation-play-state:paused}@keyframes hotUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}@media(prefers-reduced-motion:reduce){.hot-track.run{animation:none}.hot-list{overflow-y:auto}}.hot-row{width:100%;text-align:left;display:flex;flex-direction:column;gap:6px;padding:11px 0;border-bottom:1px solid #F1F1EE}.hot-row:first-child{padding-top:0}.hot-row:last-child{border:0}.hot-row:hover .hot-title{text-decoration:underline}.hot-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.hot-title{font-weight:600;font-size:12.8px;line-height:1.36}.clamp{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;overflow-wrap:anywhere}.pipe-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#F8F8F6;border:1px solid #ECECE8;border-radius:10px;padding:9px 10px;margin-bottom:12px}.bot-roster{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.bot-chip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--hair);background:white;border-radius:999px;padding:3px 7px 3px 4px;font-size:10px;font-weight:600}.bot-chip.warn{color:var(--red);background:var(--red-soft);border-color:#f3d4d3}.av{width:19px;height:19px;display:inline-grid;place-items:center;border-radius:50%;background:#EFEFED;font:700 9px var(--mono);color:var(--fg);flex-shrink:0}.quota-mini{display:flex;align-items:center;gap:8px;font:700 11px var(--mono)}.tick-bar{display:flex;gap:2px}.t-bar{width:3px;height:14px;border-radius:1px;background:#e3e3de}.t-bar.on{background:var(--fg)}.tick-bar.complete .t-bar.on{background:#7F9C86}.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.f-card{border:1px solid #EAEAE6;border-radius:12px;background:white;padding:12px;display:flex;flex-direction:column;gap:7px;text-align:left;box-shadow:0 1px 4px #15161908;min-width:0}.f-card:hover{border-color:#151619}.f-top,.f-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.f-id{font:700 10px var(--mono);color:var(--fg-3)}.f-title{font-weight:700;font-size:13px}.f-sub{font-size:11px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f-foot{border-top:1px solid #F2F2EF;padding-top:8px;font:10px var(--mono);color:var(--fg-2)}.focus-card{background:linear-gradient(135deg,#1B1D22,#131417);color:white;border-color:#151619;box-shadow:0 6px 16px #11121520}.focus-card .f-foot{border-color:#ffffff20}.focus-card .f-id,.focus-card .f-sub,.focus-card .f-foot{color:#a6abb6}.reply-row{border:1px solid #ECECE8;border-radius:11px;padding:10px 12px;margin-bottom:9px;background:#FAFAFA}.reply-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.handle{font:700 11px var(--mono)}.r-ai{font-size:11px;background:white;border:1px solid #ECECE8;border-left:2.5px solid #151619;padding:6px 9px;border-radius:0 6px 6px 0;margin:8px 0}.r-foot{display:flex;align-items:center;gap:7px}.r-foot .acts{margin:0}.r-foot a{margin-left:auto;font-size:11px}.text{white-space:pre-wrap;overflow-wrap:anywhere}.empty{color:var(--fg-2);font-size:12px;padding:14px 0}.panel{background:white;border:1px solid var(--hair);border-radius:15px;min-width:0;overflow:hidden}.p-head{padding:14px 16px 12px;border-bottom:1px solid #F0F0EC;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0}.filter-bar{padding:9px 12px;background:#FAF9F7;border-bottom:1px solid #F2F2EE;display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0}.work-grid{display:grid;grid-template-columns:minmax(235px,.95fr) minmax(270px,1fr) minmax(370px,1.85fr);gap:14px;height:100%;min-height:0}.work-feed,.work-detail{display:flex;flex-direction:column;min-height:0}.scroll-body{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d4d4ce transparent;padding:10px 12px;flex:1}.work-middle{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:10px}.work-middle>.panel{display:flex;flex-direction:column;min-height:0}.work-middle .panel-body{padding:10px 12px;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}#decisionPanel{flex:1.5}#researchPanel{flex:1}#middleTools{flex-shrink:0;margin:0;max-height:32%;overflow:auto}#middleTools>.panel{margin-top:8px}#rform{margin:0;padding:10px 12px;background:white;border:1px solid var(--hair);border-radius:12px;flex-shrink:0}#rtext{resize:none;max-height:80px}.middle-avatars{display:flex;gap:3px;flex-wrap:wrap}.work-grid .pack,.item-card{border:1px solid #ECECE8;border-radius:11px;padding:11px 12px;background:white;margin-bottom:8px;min-width:0}.item-card{cursor:pointer}.item-card.chaseable{border-left:3px solid #E0B0C4}.item-card.selected{border:1px solid #151619;border-left:4px solid #151619;background:#F9F9F7}.item-title{font-weight:700;font-size:13px;line-height:1.35;-webkit-line-clamp:2}.item-preview{font-size:11px;color:var(--fg-2);-webkit-line-clamp:1;margin-top:5px}.item-foot{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-top:6px;margin-top:7px;border-top:1px dashed var(--hair)}.item-foot .acts{margin:0}.acts{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.done{font-size:11px;color:var(--fg-2)}.ring{display:flex;gap:14px;align-items:center}.big{font:700 27px var(--mono)}.fmts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.ring svg{flex-shrink:0}.rs{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;border:1px solid #EFEFEB;border-radius:9px;background:#FAF9F7;margin-bottom:6px;cursor:pointer}.rs-r{display:flex;gap:4px;align-items:center;flex-shrink:0}.rs>span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}.rs .btn{font-size:10px;padding:2px 5px}form{display:flex;flex-direction:column;gap:7px;margin-top:10px}textarea,input[type=text],select{width:100%;background:var(--fill-2);border:1px solid var(--hair);border-radius:7px;padding:7px 9px;font-size:12px;min-width:0}textarea{resize:vertical;min-height:44px}select{width:auto;flex:1}.err-msg{color:var(--red);font-size:11px}.drawer-body{padding:18px 20px;overflow:auto;min-height:0;flex:1;overscroll-behavior:contain;scrollbar-width:thin}.detail-header{padding-bottom:13px;border-bottom:1px solid #ECECE8;margin-bottom:15px}.detail-h1{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:8px 0}.src{font:11px var(--mono);overflow-wrap:anywhere;color:var(--fg-2);margin-top:6px}.src a{margin-right:8px}.sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.info-box{background:#fff;border:1px solid #ECECE8;border-left:3px solid #151619;border-radius:11px;padding:12px}.info-box.redline{background:#FDF9F9;border-left-color:#D99E9E}.box-k{font:700 10px var(--mono);color:var(--fg-2);margin-bottom:8px;letter-spacing:.04em}.box-txt{font-size:12px;line-height:1.6}.angles{margin-top:10px;padding:12px;background:var(--fill-2);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.angles.mine{border:1px solid var(--hair);background:white;white-space:normal}.ang{margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--hair)}.ang-a{font-weight:600}.ang-h{display:flex;align-items:center;gap:8px;margin:6px 0}.ang-h>span{flex:1;font-style:italic;min-width:0}.accordion{border:1px dashed #D6D6D0;background:#FAF9F7;border-radius:9px;padding:9px 12px;margin:14px 0;color:var(--fg-2);font-size:11px}.accordion summary{cursor:pointer}.accordion .text{margin-top:10px;color:var(--fg)}.hook-strip{background:#151619;color:white;border-radius:12px;padding:12px 14px;margin:14px 0}.hook-strip .btn{color:var(--fg);flex-shrink:0}.hook-strip .box-k{color:#b0b4be}.hook-strip .muted{color:#ECC7D6}.drawer-foot{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:12px 18px;border-top:1px solid #ECECE8;background:#FAF9F7;flex-shrink:0}.drawer-foot .acts{margin:0}.drawer-foot .btn{padding:7px 10px}body[data-view=workbench]{height:100vh;overflow:hidden}body[data-view=workbench] .wrap{height:100vh;padding-bottom:22px;display:flex;flex-direction:column}body[data-view=workbench] #app{display:flex;flex-direction:column;flex:1;min-height:0}#workbench{flex:1;min-height:0}.demo-exit{position:fixed;right:14px;bottom:12px;z-index:30;background:#151619;color:white;opacity:0;border-radius:999px;padding:6px 12px;font-size:11px;transition:opacity .2s}.demo-exit:hover,.demo-exit:focus-visible{opacity:.85}.demo-exit:hover{opacity:1}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:#151619;color:white;font-size:12px;opacity:0;pointer-events:none;z-index:40;transition:opacity .2s}.toast.on{opacity:.96}.badge{font:700 10px var(--mono);border-radius:5px;background:#151619;color:white;padding:2px 6px}summary{cursor:pointer}.pack h3{margin-bottom:6px}.pack .text{font-size:12px}#comments .cmt{border-bottom:1px solid var(--hair);padding:10px 0}.spotlight{outline:2px solid #9B6179;outline-offset:-3px}
+@media(min-width:1600px){.wrap{padding-top:28px}.kpi{height:116px}.card{padding:18px}.chart{min-height:250px}.f-card{padding:14px}.kpi-val{font-size:27px}}
+@media(max-width:1250px){header{align-items:flex-start;flex-wrap:wrap}.top-controls{justify-content:flex-start}.kpi-val{font-size:20px}.kpi{padding:10px 8px}.kpi .ticks{display:none}.work-grid{grid-template-columns:minmax(210px,.9fr) minmax(245px,1fr) minmax(320px,1.5fr)}.sec-grid{grid-template-columns:1fr}.pipe-toolbar{gap:8px}.folder-grid{gap:7px}.f-card{padding:10px}.greet-line h1{font-size:20px}}
+@media(max-width:1000px){.wrap{padding:24px 16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi-sep{display:none}.kpi-group-bar{display:none}.mid-grid,.bot-grid{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.work-grid{grid-template-columns:230px 270px minmax(340px,1fr);min-width:870px}#workbench{overflow-x:auto}.chart-big{font-size:20px}.card{padding:14px}}
+@media(max-width:700px){.rail{width:44px}.rail-btn{width:32px}.logo-sq,.avatar-dot{width:28px;height:28px}.wrap{margin-left:44px;padding:25px 12px}.titlebar{left:44px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mid-grid,.bot-grid{grid-template-columns:1fr}.health{margin-bottom:12px}.top-controls{gap:5px}.seg button{padding:4px 7px;font-size:11px}.chart svg{min-width:560px}.chart{overflow-x:auto}.chart-tooltip{position:fixed}.card-head{gap:8px}.sub{font-size:10px}.card{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+:root {
+  /* 基础中性色 */
+  --hub-bg: #F5F5F3;
+  --hub-surface: #FFFFFF;
+  --hub-surface-soft: #F8F8F6;
+  --hub-border: #E8E8E4;
+  --hub-border-soft: #ECECE8;
+  --hub-ink: #151619;
+  --hub-muted: #757983;
+  --hub-subtle: #8E929B;
+
+  /* 唯一强调色：雾粉 Misty Blush */
+  --hub-blush: #D8A6BC;
+  --hub-blush-light: #ECC7D6;
+  --hub-blush-halo: #E6B8CC;
+  --hub-blush-bg: #FAF0F4;
+  --hub-blush-text: #9B6179;
+
+  /* 电路基础线色 */
+  --pcb-wire-mono: #E0E1E5;
+  --pcb-wire-blush: rgba(216, 166, 188, 0.42);
+}
+
+.pipe-stage {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* 正交电路板 SVG 覆盖层 */
+.pcb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+  overflow: visible;
+}
+
+.pipe-toolbar{position:relative;z-index:20;margin-bottom:28px}
+/* Agent 发射信号瞬间的高亮反馈 */
+.bot-chip.firing {
+  border-color: #151619;
+  box-shadow: 0 0 0 3px rgba(216, 166, 188, 0.42);
+}
+
+.folder-grid{position:relative;z-index:10;row-gap:22px;column-gap:12px}.f-card{position:relative;transition:border-color 220ms ease,box-shadow 220ms ease}
+/* 文件夹收到新内容时的雾粉呼吸反馈 */
+.f-card.receiving {
+  border-color: #D8A6BC;
+  box-shadow: 0 0 0 3px rgba(216, 166, 188, 0.28);
+}
+
+.f-card.focus-card.receiving {
+  border-color: #ECC7D6;
+  box-shadow: 0 0 0 3px rgba(236, 199, 214, 0.34), 0 6px 16px rgba(17, 18, 21, 0.18);
+}
+
+/* 沿电路飞行的微型文件落袋胶囊 */
+.drop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.drop-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #151619;
+  color: #FFFFFF;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.2px;
+  font-weight: 750;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 199, 214, 0.45);
+  box-shadow: 0 4px 12px rgba(21, 22, 25, 0.22);
+  opacity: 0;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  will-change: left, top, opacity;
+}
+.drop-chip .dc-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ECC7D6;
+}
+.drop-chip.light-chip {
+  background: #FFFFFF;
+  color: #151619;
+  border: 1px solid #151619;
+}
+.drop-chip.light-chip .dc-dot {
+  background: #151619;
+}
+
+.chart-stage {
+  position: relative;
+  width: 100%;
+  height: 210px;
+}
+
+.chart-layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 320ms cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+.chart-layer.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.chart-layer.is-hidden {
+  opacity: 0;
+}
+
+/* 像素矩阵单元格渐变过渡 */
+.px-cell {
+  transition: fill 160ms ease-out;
+}
+
+/* 四象限气泡：支持分组延迟弹入 */
+.quad-node {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Q1 明星帖持续柔和脉冲环（纯 CSS，无需 JS 循环） */
+@keyframes q1-pulse-ring {
+  0%   { r: 17px; opacity: 0.85; }
+  100% { r: 31px; opacity: 0; }
+}
+.q1-pulse-ring {
+  fill: none;
+  stroke: #D8A6BC;
+  stroke-width: 1.6;
+  animation: q1-pulse-ring 1.5s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q1-pulse-ring { animation: none; opacity: 0.35; }
+  .chart-layer { transition: none; }
+}
+
+/* 刚捕获到的早期评论窗口卡片微光提示 */
+.reply-row {
+  border: 1px solid #ECECE8;
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: #FAFAFA;
+  transition: border-color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
+}
+.reply-row.fresh-highlight {
+  border-color: #D8A6BC;
+  background: #FFFCFD;
+  box-shadow: 0 0 0 2px rgba(216, 166, 188, 0.18);
+}
+
+.pipe-toolbar{margin-bottom:28px}.folder-grid{row-gap:22px;column-gap:12px}
+#feed.motion-viewport{position:relative;overflow:hidden;flex:1;min-height:0;contain:size;mask-image:linear-gradient(transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.motion-track{display:flow-root;will-change:transform}.motion-copy{display:flow-root}
+.motion-rail{position:absolute;right:2px;top:8px;bottom:8px;width:3px;background:#F1F1EE;pointer-events:none}.motion-thumb{width:3px;height:52px;background:#C8CBD2;border-radius:99px}
+.hot-list{flex:1;min-height:260px;overflow-y:auto;position:relative}.hot-track.run{animation:hotUp var(--dur,60s) linear infinite}
+.chart.motion-enter>svg:not(.chart-ghost){animation:chart-in 320ms ease both}.chart-ghost{position:absolute;inset:0;pointer-events:none;animation:chart-out 320ms ease forwards}
+.motion-enter .px-cell{animation:pixel-in 340ms ease both;animation-delay:var(--delay)}
+.motion-enter .quad-node{animation:quad-in 500ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--delay);transform-box:fill-box;transform-origin:center}
+@keyframes chart-in{from{opacity:0}to{opacity:1}}@keyframes chart-out{to{opacity:0}}
+@keyframes pixel-in{from{opacity:.08}to{opacity:1}}@keyframes quad-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.reply-row.fresh-highlight{animation:fresh-glow 4s ease-out both}@keyframes fresh-glow{0%,30%{border-color:#D8A6BC;background:#FAF0F4;box-shadow:0 0 0 2px #D8A6BC2E}100%{border-color:#ECECE8;background:#FAFAFA;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.q1-pulse-ring{opacity:.35}}
+
+</style>
+</head>
+<body>
+<div style="padding:7px 16px 7px 64px;border-bottom:1px solid var(--line);font-size:11px;text-align:center">Demo with sample data. Clicks are not saved. Get the toolkit: <a href="https://github.com/Aprillllllw/mvo-toolkit" target="_blank" rel="noopener noreferrer">github.com/Aprillllllw/mvo-toolkit</a></div>
+<div class="titlebar" id="titlebar">Content Hub Demo</div>
+<aside class="rail"><div class="logo-sq">CH</div><nav class="rail-nav">
+<button class="rail-btn active" data-nav="overview" aria-label="总览" data-ta><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+<button class="rail-btn" data-nav="workbench" aria-label="工作台" data-ta><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></button>
+<button class="rail-btn" id="railChart" aria-label="内容增长诊断" data-ta><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 20v-7m6 7V4m6 16V9"/></svg></button>
+<button class="rail-btn" id="railComments" aria-label="待回评论" data-ta><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></button>
+<button class="rail-btn rail-demo" id="railDemo" aria-label="演示模式 · ⌘⇧D" title="演示模式 · ⌘⇧D" aria-pressed="false" data-ta><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 8.5v5l4.5-2.5Z"/></svg></button></nav><div class="avatar-dot">Y</div></aside>
+<main class="wrap">
+<div class="gate" id="gate"><h1>Content Hub Demo</h1><p id="gateMsg" data-t>正在连接…</p><button class="btn primary" id="gateBtn" hidden></button></div>
+<div id="app" hidden>
+<header><div class="greet-line"><h1 id="greet"></h1><div class="sub" id="sub"></div></div><div class="top-controls">
+<div class="seg" id="tabSeg" role="group" aria-label="视图" data-ta><button aria-pressed="true" data-v="overview" data-t>总览</button><button aria-pressed="false" data-v="workbench" data-t>工作台</button></div>
+<div class="seg" id="lineSeg" role="group" aria-label="业务线" data-ta><button id="f-all" data-f="all" aria-pressed="true" data-t>全部</button><button id="f-ip" data-f="ip" aria-pressed="false" data-t>Personal brand</button><button id="f-app" data-f="app" aria-pressed="false" data-t>Product marketing</button></div>
+<div class="seg" id="langSeg" role="group" aria-label="语言" data-ta><button id="l-zh" data-l="zh" aria-pressed="true">中文</button><button id="l-en" data-l="en" aria-pressed="false">EN</button><button id="l-demo" aria-pressed="false" title="Demo · ⌘⇧D">Demo</button></div></div></header>
+<div class="health" id="health"></div><div id="newFollowerNotice" class="pipe-toolbar" hidden></div><button id="demoExit" class="demo-exit" hidden>Exit demo</button>
+<div id="overview">
+<div class="kpi-group-bar"><span data-t>01 / X 常规盘面 · 7D</span><span data-t>02 / 内容增长诊断 · 转化与命中率</span></div><div class="kpis" id="kpis"></div>
+<div class="mid-grid"><section class="card" id="growthPanel"><div class="card-head"><div class="card-title-row"><h2 id="chartTitle"></h2><span class="muted" id="chartMeta"></span></div><div class="seg mini-tabs" id="chartTabs" aria-label="增长图表" data-ta><button data-chart="matrix" aria-pressed="true" data-t>像素矩阵 · 曝光×涨粉</button><button data-chart="quadrant" aria-pressed="false" data-t>单帖四象限 · 藏赞×20×</button></div></div><div class="chart-meta"><div class="chart-hero-stat" id="chartHero"></div><div class="chart-legend" id="chartLegend"></div></div><div class="chart-callouts" id="chartCallouts"></div><div class="chart" id="chart"></div><div class="chart-note" id="chartNote"></div></section>
+<section class="card"><div class="card-head"><div class="card-title-row"><h2 data-t>今日可执行热点</h2><span class="chip hot" id="hotCount"></span></div><button class="btn" id="goFeed" data-t>看全部</button></div><div class="hot-list" id="hotList"></div></section></div>
+<div class="bot-grid"><section class="card"><div class="card-head"><div class="card-title-row"><h2 data-t>内容流水线 · 协同看板</h2><span class="muted" data-t>点击直达工作台</span></div><button class="btn" id="goWorkbench" data-t>进入工作台 →</button></div><div class="pipe-stage" id="pipeStage"><div class="pipe-toolbar"><div class="bot-roster" id="agents"></div><div class="quota-mini"><span data-t>今日配额</span><div class="tick-bar" id="quotaTicks"></div><span id="quotaCount"></span></div></div><div class="folder-grid" id="pipe"></div></div></section>
+<section class="card"><div class="card-head"><div class="card-title-row"><h2 data-t>可追评论</h2><span class="chip hot" id="chaseCommentCount"></span></div><span><button class="btn" id="targetListButton" data-t>名单</button> <span class="muted" data-t>Scout 追踪新帖</span></span></div><div id="chaseComments"></div></section></div></div>
+<div id="workbench" hidden><div class="work-grid">
+<section class="panel work-feed" id="feedPanel"><div class="p-head"><h2><span data-t>热点快讯</span> <span class="badge" id="feedCount"></span> <button class="badge" id="newBadge" hidden></button></h2><span class="muted" data-t>24H · 每分钟刷新</span></div><div class="filter-bar" id="feedFilters"><button class="btn" data-feed="all" data-t>全部</button><button class="btn" data-feed="chase" data-t>只看可追</button><button class="btn" data-feed="new" data-t>新进</button></div><div class="scroll-body feed" id="feed"></div></section>
+<div class="work-middle" id="middleScroll">
+<section class="panel" id="decisionPanel"><div class="p-head"><h2 data-t>今天要你拍板</h2><span class="muted" id="decMeta"></span></div><div class="panel-body" id="decisions"></div></section>
+<section class="panel" id="researchPanel"><div class="p-head"><h2 data-t>调研单</h2><span class="muted" data-t>你出方向，agent 备菜</span></div><div class="panel-body"><div id="research"></div></div></section>
+<details class="accordion" id="middleTools"><summary data-t>发帖与评论</summary><section class="panel" id="postPanel"><div class="p-head"><h2 data-t>补血 · X</h2><span class="muted" data-t>今日目标 4 条</span></div><div class="panel-body"><div class="ring"><svg width="62" height="62" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="31" fill="none" stroke="var(--fill)" stroke-width="9"/><circle id="ringArc" cx="38" cy="38" r="31" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 195" transform="rotate(-90 38 38)"/></svg><div><span class="big" id="postCount">—</span> <span class="muted" data-t>/ 4 条</span><div class="fmts" id="fmts"></div></div></div><div class="row" style="margin-top:10px"><select id="postFmt" aria-label="刚发的是什么格式" data-ta><option value="一页纸" data-t>一页纸</option><option value="提问帖" data-t>提问帖</option><option value="观点帖" data-t>观点帖</option><option value="新闻快评" data-t>新闻快评</option><option value="长文" data-t>长文</option><option value="视频" data-t>视频</option><option value="引用帖" data-t>引用帖</option></select><button class="btn primary" id="postBtn" data-t>我刚发了一条</button></div><input type="text" id="postLink" placeholder="帖子链接（可不填，填了不会重复计数）" data-tp style="margin-top:7px"><details class="accordion"><summary data-t>补血包</summary><div id="packs"></div></details></div></section>
+<section class="panel" id="workChasePanel"><div class="p-head"><h2 data-t>可追评论</h2><span id="workChaseCount" class="chip hot"></span><button id="workTargetListButton" class="btn" data-t>名单</button></div><div class="panel-body" id="workChaseComments"></div></section>
+<section class="panel" id="commentsPanel"><div class="p-head"><h2 data-t>待回评论</h2><span class="muted" id="cmtMeta"></span></div><div class="panel-body" id="comments"></div></section></details>
+<form id="rform" novalidate><textarea id="rtext" placeholder="输入新调研方向…" data-tp></textarea><div class="row"><select id="rowner" aria-label="交给谁" data-ta><option value="" data-t>自动分派</option><option value="editor" data-t>@Editor</option><option value="scout">@Scout</option><option value="researcher">@Researcher</option></select><select id="rline" aria-label="业务线" data-ta><option value="Personal brand" data-t>Personal brand</option><option value="Product marketing" data-t>Product marketing</option></select><button class="btn primary" type="submit" id="rsubmit" data-t>建单</button></div><div class="err-msg" id="rerr" hidden></div></form>
+</div>
+<section class="panel work-detail" id="detailPanel"><div class="p-head"><h2 data-t>二级详情阅读区</h2><div class="seg mini-tabs" id="detailTabs"><button data-detail="current" aria-pressed="true" data-t>当前选题详情</button><button data-detail="hooks" aria-pressed="false" data-t>爆款钩子库</button></div></div><div class="drawer-body" id="detailScroll"><div id="detail"></div><div id="hookLibrary" hidden><div class="card-head"><h2 data-t>爆款钩子</h2><span class="muted" id="hookMeta"></span></div><div class="row" id="hookTabs"><button class="btn" data-hk="低粉" data-t>低粉爆款</button><button class="btn" data-hk="对标" data-t>对标账号</button><button class="btn" data-hk="钩子候选" data-t>钩子候选</button><button class="btn" data-hk="爆帖" data-t>爆帖</button><button class="btn" data-hk="我的开头" data-t>我的开头</button></div><div id="hooks"></div></div></div><div class="drawer-foot" id="detailActions"></div></section>
+</div></div></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="content-hub-motion">
+(()=>{
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+const easeInOutCubic = (t) => {
+  t = clamp(t);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+/**
+ * 将正交折线点集转换为带 6px 圆角的 SVG Path
+ */
+function orthoPath(pts, rad = 6) {
+  if (!pts.length) return "";
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+    const v1x = p1[0] - p0[0], v1y = p1[1] - p0[1];
+    const v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+    const l1 = Math.hypot(v1x, v1y) || 1;
+    const l2 = Math.hypot(v2x, v2y) || 1;
+    const r = Math.min(rad, l1 / 2, l2 / 2);
+    const a1x = p1[0] - (v1x / l1) * r;
+    const a1y = p1[1] - (v1y / l1) * r;
+    const a2x = p1[0] + (v2x / l2) * r;
+    const a2y = p1[1] + (v2y / l2) * r;
+    d += ` L ${a1x.toFixed(1)} ${a1y.toFixed(1)} Q ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${a2x.toFixed(1)} ${a2y.toFixed(1)}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+  return d;
+}
+
+/**
+ * 生产级 PCB 电子脉冲电路总线控制器
+ *
+ * 约定 DOM 属性：
+ * - Bot 元素带 data-bot-index="0..4" (0:Official, 1:Scout, 2:Researcher, 3:Editor, 4:Auditor)
+ * - Folder 元素带 data-folder-index="0..5" (PIPE-01 .. PIPE-06)
+ */
+class PcbPipelineMotion {
+  constructor({ stageEl, svgEl: pcbSvg, dropLayerEl, reducedMotion = false }) {
+    this.stageEl = stageEl;
+    this.pcbSvg = pcbSvg;
+    this.dropLayerEl = dropLayerEl;
+    this.reducedMotion =
+      reducedMotion ||
+      (typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+    this.routeEls = [];
+    this.activePulses = [];
+    this.rafId = null;
+    this.ambientTimer = null;
+    this.botNodes = [];
+    this.folderNodes = [];
+
+    this._onLoop = this._onLoop.bind(this);
+    this.rebuildRoutes();
+
+    // 监听窗口或侧边栏变化，自动重算电路坐标（防错位）
+    this.resizeObserver = new ResizeObserver(() => this.rebuildRoutes());
+    this.resizeObserver.observe(this.stageEl);
+  }
+
+  /**
+   * 测量 DOM 端点并重绘 7 条正交 PCB 基础线路 + 焊点 + 能量脉冲层
+   */
+  rebuildRoutes() {
+    this.botNodes = Array.from(this.stageEl.querySelectorAll("[data-bot-index]"))
+      .sort((a, b) => Number(a.dataset.botIndex) - Number(b.dataset.botIndex));
+    this.folderNodes = Array.from(this.stageEl.querySelectorAll("[data-folder-index]"))
+      .sort((a, b) => Number(a.dataset.folderIndex) - Number(b.dataset.folderIndex));
+
+    if (this.botNodes.length < 5 || this.folderNodes.length < 6) return;
+
+    const stRect = this.stageEl.getBoundingClientRect();
+    if (stRect.width === 0 || stRect.height === 0) return;
+
+    const botPts = this.botNodes.map((node) => {
+      const r = node.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2 - stRect.left,
+        y: r.bottom - stRect.top + 1,
+      };
+    });
+
+    const fcPts = this.folderNodes.map((node) => {
+      const r = node.getBoundingClientRect();
+      return {
+        cx: r.left + r.width / 2 - stRect.left,
+        top: r.top - stRect.top,
+        bot: r.bottom - stRect.top,
+        left: r.left - stRect.left,
+        right: r.right - stRect.left,
+      };
+    });
+
+    const corridorY0 = botPts[0].y + 11;
+    const gutterX1 = (fcPts[0].right + fcPts[1].left) / 2;
+    const gutterX2 = (fcPts[1].right + fcPts[2].left) / 2;
+    const midRowY = (fcPts[0].bot + fcPts[3].top) / 2;
+
+    // Use current writer attribution and actual responsive grid gutters.
+    const routes = fcPts.map((fc, folder) => {
+      const bot = Number(this.folderNodes[folder].dataset.writerIndex || 0), bp = botPts[bot];
+      const rowStart = fcPts.findIndex(p => Math.abs(p.top - fc.top) < 2);
+      const upper = fcPts.filter(p => p.bot < fc.top - 2);
+      const lane = upper.length ? (Math.max(...upper.map(p => p.bot)) + fc.top) / 2 : fc.top - 10;
+      const gutter = rowStart === folder ? fc.left - 6 : (fcPts[folder-1].right + fc.left) / 2;
+      const pts = upper.length ? [[bp.x,bp.y],[bp.x,corridorY0],[gutter,corridorY0],[gutter,lane],[fc.cx,lane],[fc.cx,fc.top]] : [[bp.x,bp.y],[bp.x,lane],[fc.cx,lane],[fc.cx,fc.top]];
+      return {id:folder,bot,folder,blush:folder===1||folder===2||folder===5,pts};
+    });
+
+    this.pcbSvg.innerHTML = "";
+    this.routeEls = routes.map((rt) => {
+      const d = orthoPath(rt.pts, 6);
+
+      // 1. 静态底线
+      this.pcbSvg.appendChild(
+        svgEl("path", {
+          d,
+          stroke: rt.blush ? "rgba(216,166,188,0.42)" : "#E0E1E5",
+          "stroke-width": "1.5",
+          fill: "none",
+        })
+      );
+
+      // 2. 起止焊点
+      const pStart = rt.pts[0];
+      const pEnd = rt.pts[rt.pts.length - 1];
+      this.pcbSvg.appendChild(
+        svgEl("circle", {
+          cx: pStart[0].toFixed(1),
+          cy: pStart[1].toFixed(1),
+          r: "2.6",
+          fill: rt.blush ? "#D8A6BC" : "#8E929B",
+        })
+      );
+      this.pcbSvg.appendChild(
+        svgEl("circle", {
+          cx: pEnd[0].toFixed(1),
+          cy: pEnd[1].toFixed(1),
+          r: "2.8",
+          fill: rt.blush ? "#D8A6BC" : "#151619",
+        })
+      );
+
+      // 3. 动态脉冲轨迹（隐藏待发）
+      const pulsePath = svgEl("path", {
+        d,
+        stroke: rt.blush ? "#D8A6BC" : "#151619",
+        "stroke-width": "2.6",
+        "stroke-linecap": "round",
+        fill: "none",
+        opacity: "0",
+      });
+      this.pcbSvg.appendChild(pulsePath);
+      const totalLen = pulsePath.getTotalLength();
+
+      // 4. 脉冲前端光晕 + 核心珠
+      const beadHalo = svgEl("circle", {
+        r: "7.5",
+        fill: rt.blush ? "#E6B8CC" : "#151619",
+        opacity: "0",
+      });
+      const beadCore = svgEl("circle", {
+        r: "3.4",
+        fill: rt.blush ? "#151619" : "#FFFFFF",
+        stroke: rt.blush ? "#D8A6BC" : "#151619",
+        "stroke-width": "1.4",
+        opacity: "0",
+      });
+      this.pcbSvg.appendChild(beadHalo);
+      this.pcbSvg.appendChild(beadCore);
+
+      return { ...rt, pulsePath, totalLen, beadHalo, beadCore };
+    });
+  }
+
+  /**
+   * 触发一次真实的脉冲 + 文件胶囊落袋动效
+   * @param {Object} opts
+   * @param {number} opts.routeId - 0..6 对应上方 7 条电路
+   * @param {string} [opts.label="+1 item"] - 飞行胶囊文案（如 "+1 trend", "+1 hook"）
+   * @param {boolean} [opts.light=false] - true 为白底黑边，false 为黑底雾粉点
+   * @param {number} [opts.durationMs=820] - 飞行时长（ms）
+   * @param {Function} [opts.onArrive] - 到达目标文件夹瞬间回调（可用于更新数字/徽章）
+   */
+  triggerDrop({ routeId = 0, label = "+1 item", light = false, durationMs = 820, onArrive } = {}) {
+    const rt = this.routeEls[routeId];
+    if (!rt) return;
+
+    // 无障碍模式：直接触发目标到达反馈，跳过位移
+    if (this.reducedMotion) {
+      onArrive?.();
+      return;
+    }
+
+    const chip = document.createElement("div");
+    chip.className = "drop-chip" + (light ? " light-chip" : "");
+    const dot = document.createElement("span"); dot.className = "dc-dot";
+    chip.append(dot, document.createTextNode(label));
+    this.dropLayerEl.appendChild(chip);
+
+    this.activePulses.push({
+      routeId,
+      chip,
+      startTime: performance.now(),
+      durationMs,
+      arrived: false,
+      onArrive,
+    });
+
+    if (!this.rafId) {
+      this.rafId = requestAnimationFrame(this._onLoop);
+    }
+  }
+
+  _flashFolder(folderIdx) {
+    const node = this.folderNodes[folderIdx];
+    if (!node) return;
+    node.classList.add("receiving");
+    clearTimeout(node._rxTimer);
+    node._rxTimer = setTimeout(() => node.classList.remove("receiving"), 380);
+  }
+
+  _onLoop(now) {
+    // 1. 重置瞬时态
+    this.routeEls.forEach((re) => {
+      re.pulsePath.setAttribute("opacity", "0");
+      re.beadHalo.setAttribute("opacity", "0");
+      re.beadCore.setAttribute("opacity", "0");
+    });
+    const firingBots = new Set();
+
+    // 2. 更新所有飞行中的脉冲
+    const stillActive = [];
+    for (const item of this.activePulses) {
+      const rt = this.routeEls[item.routeId];
+      if (!rt) {
+        item.chip.remove();
+        continue;
+      }
+
+      const raw = (now - item.startTime) / item.durationMs;
+      if (raw >= 1) {
+        if (!item.arrived) {
+          item.arrived = true;
+          this._flashFolder(rt.folder);
+          item.onArrive?.();
+        }
+        item.chip.remove();
+        continue;
+      }
+
+      const p = easeInOutCubic(raw);
+      if (p < 0.38) firingBots.add(rt.bot);
+
+      const len = rt.totalLen;
+      const pos = rt.pulsePath.getPointAtLength(p * len);
+
+      // 脉冲发光拖尾
+      const dashLen = Math.min(72, len * 0.34);
+      rt.pulsePath.setAttribute("stroke-dasharray", `${dashLen.toFixed(1)} ${(len + dashLen).toFixed(1)}`);
+      rt.pulsePath.setAttribute("stroke-dashoffset", (dashLen - p * (len + dashLen * 0.4)).toFixed(1));
+      rt.pulsePath.setAttribute("opacity", "0.95");
+
+      // 前端脉冲光珠
+      rt.beadHalo.setAttribute("cx", pos.x.toFixed(1));
+      rt.beadHalo.setAttribute("cy", pos.y.toFixed(1));
+      rt.beadHalo.setAttribute("opacity", "0.45");
+      rt.beadCore.setAttribute("cx", pos.x.toFixed(1));
+      rt.beadCore.setAttribute("cy", pos.y.toFixed(1));
+      rt.beadCore.setAttribute("opacity", "1");
+
+      // 关键防遮挡渐隐公式：p > 0.14 离开顶部 Bot 名字后再渐显，接近终点前淡出
+      const fade = Math.min(clamp((p - 0.14) / 0.14), clamp((0.96 - p) / 0.14));
+      item.chip.style.opacity = fade.toFixed(3);
+      item.chip.style.left = `${pos.x.toFixed(1)}px`;
+      item.chip.style.top = `${(pos.y - 8).toFixed(1)}px`;
+
+      stillActive.push(item);
+    }
+
+    this.botNodes.forEach((node, idx) => {
+      node.classList.toggle("firing", firingBots.has(idx));
+    });
+
+    this.activePulses = stillActive;
+    if (this.activePulses.length > 0) {
+      this.rafId = requestAnimationFrame(this._onLoop);
+    } else {
+      this.rafId = null;
+    }
+  }
+
+  /**
+   * 可选：开启低频“活跃心跳”模式（无新事件时每 3.2 秒轻触发一次，页面切后台自动暂停）
+   * 生产环境若完全由真实后端事件驱动，可不调用此方法。
+   */
+  startAmbientLoop(intervalMs = 3200) {
+    this.stopAmbientLoop();
+    if (this.reducedMotion) return;
+    const presets = [
+      { routeId: 0, label: "+1", light: true, durationMs: 740 },
+      { routeId: 1, label: "+1", light: false, durationMs: 780 },
+      { routeId: 2, label: "+1", light: false, durationMs: 800 },
+      { routeId: 5, label: "+1", light: false, durationMs: 920 },
+      { routeId: 3, label: "+1", light: true, durationMs: 900 },
+      { routeId: 4, label: "+1", light: true, durationMs: 900 },
+    ];
+    let cursor = 0;
+    this.ambientTimer = setInterval(() => {
+      if (document.hidden || !this.stageEl.getBoundingClientRect().height || document.getElementById('overview')?.hidden) return;
+      this.triggerDrop(presets[cursor % presets.length]);
+      cursor += 1;
+    }, intervalMs);
+  }
+
+  stopAmbientLoop() {
+    if (this.ambientTimer) {
+      clearInterval(this.ambientTimer);
+      this.ambientTimer = null;
+    }
+  }
+
+  cancelActive() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+    this.activePulses.forEach(p => p.chip.remove()); this.activePulses = [];
+    this.botNodes.forEach(n => n.classList.remove('firing'));
+    this.folderNodes.forEach(n => { clearTimeout(n._rxTimer); n.classList.remove('receiving'); });
+    this.routeEls.forEach(rt => [rt.pulsePath,rt.beadHalo,rt.beadCore].forEach(n => n.setAttribute('opacity','0')));
+  }
+  destroy() {
+    this.stopAmbientLoop();
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.resizeObserver.disconnect();
+    this.activePulses.forEach((p) => p.chip.remove());
+    this.activePulses = [];
+  }
+}
+
+
+class FeedMotion {
+  constructor(viewport,offset=0) { this.viewport=viewport; this.rafId=null; this.offset=offset; this.last=null; this.paused=false;
+    this.enter=()=>{this.paused=true;this.last=null}; this.leave=()=>{this.paused=false;this.last=null};
+    for(const e of ['mouseenter','focusin'])viewport.addEventListener(e,this.enter);
+    for(const e of ['mouseleave','focusout'])viewport.addEventListener(e,this.leave);
+    this.nodes=Array.from(viewport.children); this.scrollTop=viewport.scrollTop; viewport.scrollTop=0;
+    this.track=document.createElement('div');this.track.className='motion-track';
+    this.original=document.createElement('div');this.original.className='motion-copy';this.original.append(...this.nodes);
+    this.copy=this.original.cloneNode(true);this.copy.setAttribute('aria-hidden','true');this.copy.inert=true;
+    // Delegate cloned-card clicks to original rows, preserving the existing handlers.
+    Array.from(this.copy.children).forEach((n,i)=>{n.inert=false;n.tabIndex=-1;n.removeAttribute('role');n.onclick=()=>this.nodes[i].click();n.querySelectorAll('button,a,[tabindex]').forEach(x=>x.tabIndex=-1)});
+    this.copy.inert=false;this.track.append(this.original,this.copy);viewport.append(this.track);viewport.classList.add('motion-viewport');
+    this.rail=document.createElement('div');this.rail.className='motion-rail';this.thumb=document.createElement('div');this.thumb.className='motion-thumb';this.rail.append(this.thumb);viewport.append(this.rail);
+    this.visibility=()=>{if(!document.hidden)this.resume()};document.addEventListener('visibilitychange',this.visibility);
+    this.tick=ts=>{this.rafId=null;viewport.scrollTop=0;if(document.hidden||!viewport.clientHeight||!viewport.getBoundingClientRect().height){this.last=null;return}const dist=this.original.getBoundingClientRect().height;
+      if(!this.paused&&!document.hidden&&viewport.clientHeight>0&&dist>viewport.clientHeight){if(this.last!=null)this.offset=(this.offset+Math.min(ts-this.last,80)*.026)%dist;this.last=ts;this.track.style.transform=`translateY(${-this.offset}px)`;this.thumb.style.transform=`translateY(${this.offset/dist*Math.max(0,viewport.clientHeight-68)}px)`}else this.last=null;
+      this.rafId=requestAnimationFrame(this.tick)};this.rafId=requestAnimationFrame(this.tick);
+  }
+  resume(){if(!this.rafId)this.rafId=requestAnimationFrame(this.tick)}
+  destroy(){cancelAnimationFrame(this.rafId);this.rafId=null;document.removeEventListener('visibilitychange',this.visibility);for(const e of ['mouseenter','focusin'])this.viewport.removeEventListener(e,this.enter);for(const e of ['mouseleave','focusout'])this.viewport.removeEventListener(e,this.leave);this.viewport.replaceChildren(...this.nodes);this.viewport.classList.remove('motion-viewport');this.viewport.scrollTop=this.scrollTop;}
+}
+class HubMotion {
+  constructor(){this.bus=null;this.ticker=null;this.feedOffset=0;this.counts=null;this.commentIds=null;this.freshIds=new Set();this.kpiDone=false;this.demo=false;this.chartTab=null;this.media=window.matchMedia('(prefers-reduced-motion: reduce)');this.reduced=this.media.matches;this.onMedia=()=>{this.reduced=this.media.matches;this.syncMode(this.demo);if(this.reduced){this.bus?.cancelActive();document.querySelectorAll('.chart-ghost').forEach(n=>n.remove())}};this.media.addEventListener?.('change',this.onMedia);}
+  beforeRender(){if(this.ticker)this.feedOffset=this.ticker.offset;this.ticker?.destroy();this.ticker=null;}
+  syncMode(demo,feedReady=true){const entering=demo&&!this.demo,leaving=!demo&&this.demo;this.demo=demo;
+    if(entering)this.kpiDone=false;
+    if(this.bus){this.bus.reducedMotion=this.reduced;if(demo&&!this.reduced){if(!this.bus.ambientTimer)this.bus.startAmbientLoop(5000)}else{this.bus.stopAmbientLoop();if(leaving||this.reduced)this.bus.cancelActive()}}
+    if(!demo||this.reduced){this.ticker?.destroy();this.ticker=null;}
+    else if(feedReady&&!this.ticker&&document.getElementById('feed').children.length)this.ticker=new FeedMotion(document.getElementById('feed'),this.feedOffset);
+    this.ticker?.resume();
+  }
+  pipeline(folders,realRefresh){
+    if(!this.bus){const stage=document.getElementById('pipeStage'),svg=svgEl('svg',{class:'pcb-svg','aria-hidden':'true'}),drop=document.createElement('div');drop.className='drop-layer';stage.append(svg,drop);this.bus=new PcbPipelineMotion({stageEl:stage,svgEl:svg,dropLayerEl:drop,reducedMotion:this.reduced});}
+    else this.bus.rebuildRoutes();
+    if(realRefresh)folders.forEach((f,i)=>{if(this.counts&&f.n>this.counts[i])this.bus.triggerDrop({routeId:i,label:'+1'})});
+    this.counts=folders.map(f=>f.n);
+    this.syncMode(this.demo);
+  }
+  comments(ids,realRefresh){this.freshIds=new Set(realRefresh&&!this.reduced&&this.commentIds?ids.filter(id=>!this.commentIds.has(id)):[]);if(realRefresh)this.commentIds=new Set(ids);}
+  finishComments(){this.freshIds.clear()}
+  numbers(root,format=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),visible=true){if(!visible||this.kpiDone)return;this.kpiDone=true;if(this.reduced)return;
+    root.querySelectorAll('.kpi-val').forEach(node=>{const final=node.textContent,match=final.match(/^([+−-]?)([\d,]+(?:\.\d+)?)(.*)$/);if(!match)return;const to=Number(match[2].replaceAll(',','')),decimals=(match[2].split('.')[1]||'').length,start=performance.now();node.setAttribute('aria-label',final);
+      const tick=now=>{if(!node.isConnected)return;const p=Math.min(1,(now-start)/1100);node.textContent=p===1||this.reduced?final:match[1]+format(to*(1-(1-p)**3),decimals)+match[3];if(p<1&&!this.reduced)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  }
+}
+window.ContentHubMotion={HubMotion,PcbPipelineMotion,FeedMotion};
+
+})();
+</script>
+<dialog id="targetManager" aria-labelledby="targetManagerTitle" style="width:min(620px,90vw);max-height:80vh;border:1px solid #ddd;border-radius:15px;padding:20px"><div class="card-head"><h2 id="targetManagerTitle"></h2><button class="btn" id="targetManagerClose"></button></div><form id="targetAddForm"><label id="targetHandleLabel" for="targetHandle"></label><input type="text" id="targetHandle" autocomplete="off" required><button class="btn" id="targetAddButton" type="submit"></button></form><div id="targetManagerLists"></div></dialog>
+<script id="content-hub-v7">
+const ContentHubV7 = (() => {
+  const number = v => {if(v==null||String(v).trim()==='')return null;const n=Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:null};
+  function normalizeHandle(v){const s=String(v||'').trim().replace(/^target:/i,'');const m=s.match(/^(?:https?:\/\/)?(?:(?:www|mobile)\.)?(?:x|twitter)\.com\/([a-z0-9_]{1,15})(?:[/?#].*)?$/i)||s.match(/^@?([a-z0-9_]{1,15})$/i);const handle=m?m[1].toLowerCase():null;return handle&&!['home','i','search','explore','settings','notifications','messages','compose','intent','share','login','logout','signup','tos','privacy'].includes(handle)?handle:null}
+  function targetRows(text){return String(text||'').split(/\r?\n/).flatMap(line=>{const m=line.match(/^\s*-\s*@([a-z0-9_]{1,15})\b/i);if(!m)return [];const token=line.match(/粉丝\s*([^\s｜|（(]+)/)?.[1]||'',count=token.match(/^((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(万|k|m)?$/i);const followers=count?number(count[1])*({万:10000,k:1000,m:1000000}[count[2]?.toLowerCase()]||1):null;return [{handle:m[1].toLowerCase(),followers}]})}
+  function manualSections(text){const out={added:[],removed:[]};let section='';for(const line of String(text||'').split(/\r?\n/)){if(/^##\s+/.test(line))section=/^##\s+加入/.test(line)?'added':/^##\s+移出/.test(line)?'removed':'';if(section)out[section].push(...targetRows(line))}return out}
+  function buildTargets(d){
+    const big=d.bigTargets||{},manual=manualSections(d.manualTargets),myFollowers=number(big.myFollowers)??number(d.myFollowers)??number((d.metrics||[]).filter(c=>c&&c.followers!=null).slice().sort((a,b)=>(b.created||b.date||'').localeCompare(a.created||a.date||''))[0]?.followers),threshold=number(big.threshold)??(myFollowers>0?myFollowers*3:8600),set=new Map(),removed=new Set(manual.removed.map(r=>r.handle));
+    const add=(h,source,followers=null)=>{if(h)set.set(h,{source,followers:followers??set.get(h)?.followers??null})};
+    for(const r of targetRows(big.body))add(r.handle,'关注你',r.followers);
+    for(const m of String(d.benchmarkText||'').matchAll(/(?<![a-z0-9])@([a-z0-9_]{1,15})\b/gi))add(m[1].toLowerCase(),'对标');
+    for(const r of manual.added)add(r.handle,'手动');
+    const latest=new Map();for(const a of d.actions||[]){if(!['加入名单','移出名单'].includes(a.action)||!/^target:@/i.test(a.target||''))continue;const h=normalizeHandle(a.target);if(h&&(!latest.has(h)||(a.created||'')>=(latest.get(h).created||'')))latest.set(h,a)}
+    for(const [h,a]of latest){if(a.action==='加入名单'){removed.delete(h);add(h,'手动')}else removed.add(h)}
+    for(const h of removed)set.delete(h);
+    return {set,removed,threshold,myFollowers};
+  }
+  function commentTarget(c,targets){const handle=normalizeHandle(c.author||c.account),entry=targets.set.get(handle),followers=number(c.followers)??entry?.followers,ratio=number(c.ratio)??(targets.myFollowers>0&&followers!=null?followers/targets.myFollowers:null);return {handle,source:c.source||entry?.source||'名单外',ratio,inList:!!entry,qualified:!targets.removed.has(handle)&&(!!entry||followers!=null&&followers>=targets.threshold)}}
+  const hookTier=h=>h.hookTier||'未分层';
+  const patterns=['数字反差','自曝失败','反常识','提问','清单','前后对比','故事开场','宣言'];
+  const pattern=h=>{const raw=String(h.pattern||String(h.body||'').match(/^\s*套路[:：]\s*(.+)$/m)?.[1]||'').split(/[（(]/,1)[0].replace(/^\s*套路[:：]\s*/,'').trim();return patterns.includes(raw)?raw:'其他'};
+  const hookRatio=h=>number(h.ratio)??(number(h.followers)>0?number(h.views)/number(h.followers):0);
+  function pickHooks(c,d){const today=d.today||'',start=new Date(today+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-6);const from=Number.isFinite(+start)?start.toISOString().slice(0,10):'';const text=[c.body,c.direction,c.angles,c._note?.body,...(d.angles||[]).filter(a=>a.target===c.id).map(a=>a.body)].join(' '),matches=patterns.filter(p=>text.includes(p));const rows=(d.validHooks||d.hooks||[]).filter(h=>{const date=String(h.created||h.date||h.file?.split('/').pop()||'').slice(0,10);return hookTier(h)==='钩子候选'&&date>=from&&date<=today&&hookRatio(h)>=20&&(h.type==='对标爆款'||h.type==='低粉爆款'&&number(h.views)>=10000)}).sort((a,b)=>Number(matches.includes(pattern(b)))-Number(matches.includes(pattern(a)))||hookRatio(b)-hookRatio(a));const unique=rows.filter((h,i)=>rows.findIndex(x=>(x.link||x.id)===(h.link||h.id))===i);if(!unique.length)return [];const first=unique[0],second=unique.slice(1).find(h=>pattern(h)!==pattern(first))||unique[1];return second?[first,second]:[first]}
+  function openRates(backend){const rows=(Array.isArray(backend?.posts)?backend.posts:[]).filter(p=>p&&typeof p==='object'&&number(p.impressions)>=500&&number(p.detailExpands)!=null&&number(p.detailExpands)>=0).map(p=>({...p,openRate:number(p.detailExpands)/number(p.impressions)})).sort((a,b)=>b.openRate-a.openRate);const sorted=rows.map(p=>p.openRate).sort((a,b)=>a-b),n=sorted.length,median=n?(sorted[Math.floor(n/2)]+sorted[Math.floor((n-1)/2)])/2:null;return {median,rows:rows.map(p=>({...p,verified:median>0&&p.openRate>=median*1.5})),count:n}}
+  function newFollowerNotice(d,ageMinutes){const c=d.newFollowers;if(!c||!(number(c.bigNew)>0)||ageMinutes==null||ageMinutes<0||ageMinutes>36*60||(d.actions||[]).some(a=>a.target===c.id&&a.action==='已看'))return null;return {...c,rows:targetRows(c.body)}}
+  return {normalizeHandle,targetRows,manualSections,buildTargets,commentTarget,hookTier,pickHooks,openRates,newFollowerNotice,pattern};
+})();
+</script>
+<script id="content-hub-metrics">
+// Pure calculations; dates are Pacific Time calendar days supplied by the caller.
+const ContentHubMetrics = (() => {
+  const number = v => { if (v == null || String(v).trim() === '' || /^[-—–]+$/.test(String(v).trim())) return null; const s = String(v).replace(/,/g, ''); const m = s.match(/[-+]?\d+(?:\.\d+)?/); if (!m) return null; const n = Number(m[0]) * (/万/.test(s) ? 10000 : /[kK]/.test(s) ? 1000 : 1); return Number.isFinite(n) ? n : null; };
+  const shiftDay = (day, delta) => new Date(Date.parse(day + 'T12:00:00Z') + delta * 86400000).toISOString().slice(0, 10);
+  const ratio = (a, b) => a != null && b > 0 ? a / b : null;
+  const sum = (rows, key) => rows.length && rows.every(r => number(r[key]) != null) ? rows.reduce((s, r) => s + number(r[key]), 0) : null;
+  const add = (a, b) => a == null || b == null ? null : a + b;
+  const median = vals => { const v = vals.filter(v => v != null && Number.isFinite(v)).sort((a, b) => a - b); const n = v.length; return n ? (v[Math.floor((n - 1) / 2)] + v[Math.floor(n / 2)]) / 2 : null; };
+  const postKey = p => { const id = p.link?.match(/status\/(\d+)/)?.[1] || p.id; return id || p.link; };
+  function snapshots(cards, today) {
+    const map = new Map();
+    for (const c of cards.filter(c => c && typeof c === 'object' && !Array.isArray(c) && c.type === '数据' && (c.platform || 'X') === 'X' && (c.owner === 'scout' || /_scout\.md$/.test(c.file || ''))).slice().sort((a,b) => (a.created || '').localeCompare(b.created || ''))) {
+      const date = String(c.date || c.created || '').slice(0,10), followers = number(c.followers);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today && followers != null) map.set(date, { date, followers });
+    }
+    return [...map.values()].sort((a,b) => a.date.localeCompare(b.date));
+  }
+  function followerAt(date, rows) {
+    const prior = rows.filter(r => r.date <= date).at(-1);
+    const r = prior || rows.at(-1);
+    return { followers: r?.followers ?? null, snapshotDate: r?.date ?? null, fallback: !prior && !!r };
+  }
+  function posts(backend, cards, today) {
+    const map = new Map();
+    const fields = ['impressions','likes','replies','reposts','bookmarks','shares','follows','profileVisits'];
+    const raw = [...cards.filter(c => c && typeof c === 'object' && !Array.isArray(c) && c.type === '帖子' && (c.platform || 'X') === 'X').slice().sort((a,b) => (a.created || '').localeCompare(b.created || '')), ...(Array.isArray(backend?.posts) ? backend.posts : [])];
+    for (const p of raw) {
+      if (!p || typeof p !== 'object' || Array.isArray(p)) continue;
+      const key = postKey(p), date = String(p.date || p.postedAt || '').slice(0,10);
+      if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today) continue;
+      const prev = map.get(key) || {}, item = { ...prev, ...p, date, firstLine: p.firstLine || p.body?.split('\n')[0] || prev.firstLine || '', media: p.media || prev.media || [] };
+      for (const f of fields) item[f] = number(p[f]) ?? prev[f] ?? null;
+      map.set(key, item);
+    }
+    return [...map.values()].sort((a,b) => a.date.localeCompare(b.date));
+  }
+  function days(backend, today) {
+    return Object.entries(backend?.days || {}).filter(([date,r]) => r && typeof r === 'object' && !Array.isArray(r) && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today).sort(([a],[b]) => a.localeCompare(b)).map(([date, r]) => ({ date, ...Object.fromEntries(Object.entries(r).map(([k,v]) => [k, number(v)])), impressions: add(number(r.postImpressions), number(r.replyImpressions)), follows: add(number(r.postFollows), number(r.replyFollows)), profileVisits: add(number(r.postProfileVisits), number(r.replyProfileVisits)) }));
+  }
+  function matrix(dayRows, postRows, today) {
+    const rows = dayRows.filter(r => r.date >= shiftDay(today,-15) && r.date <= today).map(r => ({ ...r, rate: ratio(r.follows, r.impressions) == null ? null : ratio(r.follows,r.impressions) * 10000, mainPost: postRows.filter(p => p.date === r.date).sort((a,b) => (b.impressions ?? -1) - (a.impressions ?? -1))[0] || null }));
+    // Peak eligibility: at least max(100 views, 25% of the 16-day daily median).
+    const minExposure = Math.max(100, (median(rows.map(r => r.impressions)) || 0) * .25);
+    const eligible = rows.filter(r => r.impressions >= minExposure && r.rate != null);
+    const peak = eligible.slice().sort((a,b) => b.rate-a.rate || b.impressions-a.impressions)[0];
+    const midRate = median(rows.map(r => r.rate));
+    const maxRow = rows.filter(r => r.impressions != null).slice().sort((a,b) => b.impressions-a.impressions)[0];
+    const warning = maxRow && maxRow.rate != null && midRate != null && maxRow.rate < midRate * .5 ? maxRow : null;
+    const maxImpressions = Math.max(0,...rows.map(r => r.impressions || 0)), maxFollows = Math.max(0,...rows.map(r => r.follows || 0));
+    // Square-root display scales preserve visibility on low-exposure days.
+    // Black overlays the bottom of gray in one column; each uses its own 15-cell maximum.
+    return { rows: rows.map(r => ({ ...r, exposureCells: r.impressions == null ? null : Math.sqrt(Math.max(0,r.impressions) / (maxImpressions || 1)) * 15, followCells: r.follows == null ? null : Math.sqrt(Math.max(0,r.follows) / (maxFollows || 1)) * 15, peak: r.date === peak?.date, warning: r.date === warning?.date })), minExposure, medianRate: midRate, maxImpressions, maxFollows, peakDate: peak?.date || null, warningDate: warning?.date || null };
+  }
+  function quadrants(postRows, followerRows, today) {
+    const rows = postRows.filter(p => p.date >= shiftDay(today,-13) && p.date <= today).map(p => {
+      const at = followerAt(p.date, followerRows), mult = ratio(p.impressions,at.followers), saveLike = ratio(p.bookmarks,p.likes);
+      const q = mult == null || saveLike == null ? null : mult >= 20 ? (saveLike >= 1 ? 'Q1' : 'Q4') : (saveLike >= 1 ? 'Q2' : 'Q3');
+      return { ...p, ...at, mult, saveLike, q, radius: p.follows == null ? null : Math.sqrt(Math.max(0,p.follows)), logX: mult > 0 ? Math.log10(mult) : null };
+    });
+    return { rows, plotted: rows.filter(p => p.logX != null && p.saveLike != null), q1: rows.filter(p => p.q === 'Q1').length, total: rows.length, excluded: rows.filter(p => p.logX == null || p.saveLike == null).length };
+  }
+  function calculate(backend, cards = [], today) {
+    const dayRows = days(backend,today), postRows = posts(backend,cards,today), followerRows = snapshots(cards,today);
+    const recent = dayRows.filter(r => r.date >= shiftDay(today,-6)), recentPosts = postRows.filter(p => p.date >= shiftDay(today,-6));
+    const latest = followerRows.at(-1), start = latest && shiftDay(latest.date,-7);
+    const base = latest && (followerRows.filter(r => r.date >= start && r.date < latest.date)[0] || null);
+    const net = base ? latest.followers-base.followers : null, netDays = base ? Math.round((Date.parse(latest.date)-Date.parse(base.date))/86400000) : null;
+    const impressions = sum(recent,'impressions'), follows = sum(recent,'follows'), visits = sum(recent,'profileVisits');
+    const postExposure = sum(recentPosts,'impressions'), saves = sum(recentPosts,'bookmarks'), likes = sum(recentPosts,'likes');
+    const per10k = ratio(follows,impressions) == null ? null : ratio(follows,impressions)*10000;
+    const monthStart = today.slice(0,7)+'-01', prevEnd = shiftDay(monthStart,-1), prevStart = prevEnd.slice(0,7)+'-01';
+    const prevDays = dayRows.filter(r => r.date >= prevStart && r.date <= prevEnd), expectedDays = Number(prevEnd.slice(-2));
+    const prevRate = prevDays.length === expectedDays ? ratio(sum(prevDays,'follows'),sum(prevDays,'impressions')) : null;
+    const previousPer10k = prevRate == null ? null : prevRate*10000;
+    const quad = quadrants(postRows,followerRows,today), comparable = quad.rows.filter(p => p.mult != null), breakout = comparable.filter(p => p.mult >= 20).length;
+    return { today, dayRows, postRows, followerRows, recent, recentPosts, coverage: recent.length, latestBackendDate: dayRows.at(-1)?.date || null,
+      kpis: { followers: latest?.followers ?? null, followerDate: latest?.date || null, net, netDays, netStart: base?.date || null,
+        impressions, originalShare: ratio(sum(recent,'postImpressions'),impressions), median: recentPosts.length && recentPosts.every(p => p.impressions != null) ? median(recentPosts.map(p=>p.impressions)) : null,
+        top: recentPosts.length && recentPosts.every(p=>p.impressions != null) ? Math.max(...recentPosts.map(p=>p.impressions)) : null,
+        saves, saveRate: ratio(saves,postExposure), per10k, previousPer10k, monthRatio: ratio(per10k,previousPer10k), saveLike: ratio(saves,likes),
+        breakoutRate: comparable.length === quad.total ? ratio(breakout,quad.total) : null, breakout, breakoutTotal: quad.total, breakoutComparable: comparable.length, profileRate: ratio(follows,visits), follows, visits },
+      matrix: matrix(dayRows,postRows,today), quadrants: quad };
+  }
+  return { number, shiftDay, ratio, sum, median, snapshots, followerAt, posts, days, matrix, quadrants, calculate };
+})();
+
+</script>
+<script>
+
+(() => {
+  const {buildTargets,commentTarget,hookTier,pickHooks,openRates,normalizeHandle,newFollowerNotice}=ContentHubV7;
+  const ACCOUNTS = "demo://hub/benchmarks.md";
+  const HUB = "demo://hub";
+  const FETCH_LOG = "demo://hub/fetch.log";
+  const RESEARCH = "demo://hub/ledgers";
+  const $ = (id) => document.getElementById(id);
+  let  filter = "all", lastData = null, firstLoad = true, readErrors = [];
+
+  const sessionState = new Map();
+  const ls = { get: (k,d) => sessionState.has(k) ? sessionState.get(k) : d, set: (k,v) => sessionState.set(k,v) };
+  filter = ls.get("filter", "all");
+
+
+  // ---------- 语言（界面文字；卡片内容保持原文） ----------
+  const EN = {
+    "内容中枢": "Content Hub", "全部": "All", "Personal brand": "Personal brand", "Product marketing": "Product marketing", "业务线": "Business line", "语言": "Language",
+    "热点快讯": "Live feed", "最近 24 小时 · 每分钟刷新": "Last 24 hours · refreshes every minute", "今天要你拍板": "Your calls today",
+    "补血 · X": "Daily posts · X", "建议 4–5 条，不强制": "Aim for 4–5, not a rule", "/ 4 条": "/ 4 posts",
+    "刚发的是什么格式": "Format of the post", "一页纸": "One-pager", "提问帖": "Question", "观点帖": "Opinion", "新闻快评": "News take",
+    "长文": "Long post", "视频": "Video", "引用帖": "Quote post", "我刚发了一条": "I just posted",
+    "帖子链接（可不填，填了不会重复计数）": "Post link (optional, prevents double counting)",
+    "调研单": "Research requests", "爆款钩子": "Breakout hooks", "低粉爆款": "Small-account breakouts", "对标账号": "Benchmark accounts", "条": "posts", "粉丝": "Followers", "浏览": "Views", "为什么火": "Why it worked", "我能套的模板": "Template for me", "看原帖 ↗": "Open post ↗", "对标账号这周还没有超常帖记录。": "No benchmark breakouts this week yet.", "还没有过线的低粉爆款（浏览 ≥ 1 万且 ≥ 粉丝 20 倍）。Scout 每天 00:30 写一次。": "No breakouts over the bar yet (10K+ views and 20x followers). Scout writes daily at 00:30.", "你出方向，agent 备菜": "You set the topic, agents gather the material",
+    "大学生毕业找不到工作，现在该怎么找": "How should new grads find a job right now?", "交给谁": "Assign to",
+    "自动分派": "Auto-assign", "@Editor": "@Editor", "Personal brand": "Personal brand", "Product marketing": "Product marketing", "建单": "Create",
+    "早上好": "Good morning", "下午好": "Good afternoon", "晚上好": "Good evening",
+    "太平洋时间": "PT", "更新": "updated", "平台：X · YouTube（预留）": "Platforms: X · YouTube (coming)",
+    "平台：TikTok · IG": "Platforms: TikTok · IG",
+    "条新": "new", "最近 24 小时还没有快讯。Script每 30 分钟抓一次，Scout 每小时写一次。": "No news in the last 24 hours yet. Official sources are checked every 30 minutes; Scout writes every hour.",
+    "可追": "Worth chasing", "报错": "Error", "Script": "Script", "Editor": "Editor", "昨天": "Yest.", "的角度": "angles",
+    "Editor的 3 个角度": "Editor's 3 angles", "正在想角度…": "Thinking up angles…", "再来一组": "Another set", "生成角度": "Get angles", "复制": "Copy", "已复制": "Copied", "复制失败": "Copy failed", "角度好了": "Angles ready", "生成失败：": "Failed: ", "太频繁，过一会儿再试": "Too many requests, try again later", "没生成出能用的角度，再点一次试试": "No usable angles, try again", "这个窗口用不了 Editor": "Editor isn't available in this window",
+    "点开看交付内容": "Click to read the delivery", "追": "Chase", "不追": "Skip", "做": "Do it", "不做": "Pass", "已发": "Posted", "已标记": "Marked",
+    "今天已经够了，补血暂停。": "That's enough for today. Suggestions paused.",
+    "发帖不到 4 条时，Scout 在 08:00–20:00 每 2 小时推一批素材包。": "Under 4 posts, Scout sends a batch of ideas every 2 hours, 08:00–20:00.",
+    "张 · Editor每天 07:30 出": "cards · Editor posts them daily at 07:30", "Editor每天 07:30 出": "Editor posts them daily at 07:30",
+    "今天的决策卡还没出。Editor的每日任务跑完后会出现在这里。": "Today's cards aren't out yet. They appear here after Editor's daily run.",
+    "评分": "Score", "还没有调研单。": "No research requests yet.", "待分派": "Unassigned",
+    "待接单": "Waiting", "已发布": "Posted", "发了": "Posted it", "已标记发布": "Marked as posted", "点一下表示这个选题已经发布": "Click once this topic is posted", "调研中": "In progress", "已备好": "Ready", "新": "New",
+    "Scout 快讯": "Scout feed", "Researcher 快讯": "Researcher feed", "今天还没写": "nothing yet today", "分钟前": "min ago", "小时前": "h ago",
+    "已记下": "Saved", "记下了：": "Saved: ", "写入失败：": "Couldn't save: ", "链接要是 https://x.com/ 开头的帖子地址": "Use a post link starting with https://x.com/",
+    "先写一句调研方向，至少几个字。": "Write the research topic first, at least a few words.",
+    "已建单，交给": "Request created for", "已建单，等Editor分派": "Request created. Editor will assign it.",
+    "总览": "Overview", "工作台": "Workbench", "视图": "View", "粉丝增长": "Follower growth", "热点滚动": "Live trends", "看全部": "See all",
+    "待回评论": "Replies to send", "内容流水线": "Content pipeline", "今天": "Today", "Agent 状态": "Agents",
+    "总览渲染失败：": "Overview failed: ", "粉丝数据还不够画曲线。Researcher 每天记账、每周二导出后会出现在这里。": "Not enough follower data yet. It shows up after Researcher's Tuesday export.",
+    "来源：Researcher 记账": "Source: Researcher log", "Product 数据": "Product data", "等 Researcher 写入（下一步接）": "Coming next, from Researcher", "待拍板": "To decide", "决策卡": "decision cards",
+    "每日曝光": "Daily impressions", "近 30 天": "Last 30 days", "来源：X 后台（Scout）": "Source: X analytics (Scout)", "曝光 · 7 天": "Impressions · 7d", "互动率": "Engagement rate",
+    "主页访问 · 7 天": "Profile visits · 7d", "近 7 天帖子表现": "Post performance · 7 days", "条 · 按曝光排序 · Scout 每晚更新": "posts · by impressions · updated nightly by Scout",
+    "Scout 每晚 23:30 会把帖子数据写进 metrics/，写入后这里按曝光排序显示。": "Scout writes post stats to metrics/ nightly at 23:30. They'll show here, sorted by impressions.",
+    "日期": "Date", "帖子": "Post", "曝光": "Views", "点赞": "Likes", "回复": "Replies", "书签": "Saves",
+    "创意发散 · 封面 · 视觉蓝图": "Ideas · covers · visual direction", "按需调用": "on demand", "随叫随到": "on call",
+    "质检 · 周报 · 工程": "QA · weekly report · engineering", "每 3 小时": "every 3 h", "质检问题": "QA issues",
+    "约": "~", "首条记录": "first record", "截至": "as of", "天有数": "days", "Scout 还没开始写": "Scout hasn't started",
+    "Researcher X 周数据：": "Researcher X weekly data: ", "官": "S", "自": "since", "近 7 天暂无数据": "no data in last 7 days", "最近记账": "last log", "粉丝": "Followers", "近 7 天": "last 7 days", "等 Researcher 数据": "Waiting for Researcher", "单帖最高曝光": "Top post views", "今日发帖": "Posts today",
+    "今天够了": "Done for today", "还差": "Need", "近 7 天回复": "Replies, 7 days", "回复是涨粉主力": "Replies drive follows", "暂无按天数据": "No daily data yet",
+    "先回给你留言的人": "Reply to commenters first", "都回完了": "All caught up", "可追热点": "Trends to chase", "条快讯 · 24 小时": "items · 24 h",
+    "Product 的账号数据还没接入。先接 X，Product 下一步再加。": "Product account data isn't connected yet. X first, Product next.",
+    "最近 24 小时还没有快讯。": "No news in the last 24 hours.", "Scout 每小时巡检": "Scout checks hourly",
+    "没有待回的评论。Scout 巡检后会把漏回的写到 comments/。": "No pending replies. Scout writes missed comments to comments/.",
+    "去回复 ↗": "Reply ↗", "已回": "Replied", "跳过": "Skip", "已追": "Chased", "调研中": "In progress", "快讯": "News",
+    "Script脚本": "Official sources", "Editor": "Editor", "每 30 分钟": "every 30 min", "每小时": "hourly", "每 2 小时": "every 2 h", "每天 07:30": "daily 07:30",
+    "X 热点 · 可追角度 · 发帖记录 · 补血": "X trends · angles · post log · ideas", "IG / TikTok 趋势 · 调研": "IG / TikTok trends · research",
+    "决策卡 · 核查 · 调研单": "Decisions · fact checks · research",
+    "运营增长": "Growth", "求职": "Careers", "创作者": "Creators"
+  };
+  Object.assign(EN, {"其他":"Other","不是账号，请输入有效的账号或 X 链接":"Not an account. Enter a valid handle or X link","黑段满格":"Full black scale", "转帖":"Reposts", "分享":"Shares", "主页访问":"Profile visits",
+  "01 / X 常规盘面 · 7D": "01 / X OVERVIEW · 7D",
+  "02 / 内容增长诊断 · 转化与命中率": "02 / GROWTH DIAGNOSTICS · CONVERSION",
+  "工作台 · 选题与拍板": "Workbench · topics & decisions",
+  "内容增长诊断": "Growth diagnostics",
+  "增长图表": "Growth charts",
+  "像素矩阵 · 曝光×涨粉": "Pixel matrix · views × follows",
+  "单帖四象限 · 藏赞×20×": "Post quadrants · saves × reach",
+  "今日可执行热点": "Actionable today",
+  "内容流水线 · 协同看板": "Content pipeline · team board",
+  "点击直达工作台": "Open a stage in Workbench",
+  "进入工作台 →": "Open Workbench →",
+  "今日配额": "Daily quota",
+  "可追评论": "Comments to join",
+  "Scout 追踪新帖": "New posts tracked by Scout",
+  "24H · 每分钟刷新": "24H · refreshes every minute",
+  "只看可追": "Worth chasing",
+  "新进": "New",
+  "输入新调研方向…": "Enter a research topic…",
+  "今日目标 4 条": "Daily goal: 4 posts",
+  "补血包": "Idea packs",
+  "二级详情阅读区": "Detail reader",
+  "当前选题详情": "Current topic",
+  "爆款钩子库": "Hook library",
+  "看详情": "Details",
+  "角度已备好": "Angles ready",
+  "观察": "Watch",
+  "当前筛选没有快讯": "No news for this filter",
+  "素材包": "Idea pack",
+  "扫描时回复": "Replies at scan",
+  "别碰": "Avoid",
+  "天前": "days ago",
+  "总粉丝": "Total followers",
+  "7 天曝光": "Impressions · 7d",
+  "单帖中位数": "Median post views",
+  "7 天收藏": "Saves · 7d",
+  "粉 / 万浏览": "Follows / 10K views",
+  "藏 / 赞比": "Saves / likes",
+  "20× 破圈率": "20× breakout rate",
+  "主页转粉率": "Profile → follow",
+  "等待 Scout 粉丝快照": "Waiting for Scout follower snapshots",
+  "原创占比": "Original share",
+  "最高一条": "Top post",
+  "篇": "posts",
+  "收藏率": "Save rate",
+  "原创帖": "Original posts",
+  "上月": "Last month",
+  "帖子口径": "Post attribution",
+  "黄金线 ≥ 1.0×": "Target ≥ 1.0×",
+  "达标": "On target",
+  "未达标": "Below target",
+  "近 14 天": "Last 14 days",
+  "发帖日粉丝快照缺失时使用最新粉丝数": "Latest follower count used if historical snapshots are missing",
+  "收集中": "Collecting",
+  "高优 · 可追": "Priority · chase",
+  "今日拍板": "Decisions today",
+  "今日已发": "Posted today",
+  "已发内容": "Published",
+  "快讯入库": "News inbox",
+  "低粉 / 对标": "Small / benchmark accounts",
+  "内容增长归因矩阵": "Growth attribution matrix",
+  "单帖质量四象限": "Post quality quadrants",
+  "关注": "Follows",
+  "命中 Q1": "In Q1",
+  "每日曝光 · 灰阶": "Daily views · gray",
+  "帖子带来的关注 · 黑灰": "Attributed follows · black",
+  "高转化峰值": "Peak conversion",
+  "灰阶与黑段分别按区间最大曝光、最大关注归一到 15 格；两列独立刻度，关注为帖子口径。": "Views and attributed follows each scale to their own maximum across 15 cells. Separate view and follow scales.",
+  "峰值曝光门槛": "Peak view minimum",
+  "等待Editor写入 X 后台数据": "Waiting for Editor’s X analytics file",
+  "Q1 破圈高藏": "Q1 · breakout & saves",
+  "Q2 高藏待放大": "Q2 · saves to amplify",
+  "Q3 / Q4": "Q3 / Q4",
+  "横轴为曝光 ÷ 发帖日粉丝数（对数）；纵轴为收藏 ÷ 点赞；气泡面积随帖子带来的关注增长（帖子口径）。": "X: views ÷ followers at posting (log). Y: saves ÷ likes. Bubble area grows with attributed follows (post attribution).",
+  "无法绘制": "Unplottable",
+  "点击气泡查看并打开原帖": "Select a bubble for details and a post link",
+  "帖子或粉丝快照不足，暂不能绘制四象限": "Insufficient post or follower snapshot data for quadrants",
+  "高曝光低转粉预警": "High views, low conversion",
+  "Q2 · 高藏待放大": "Q2 · saves to amplify",
+  "Q1 · 破圈高藏": "Q1 · breakout & saves",
+  "Q3 · 日常互动": "Q3 · everyday posts",
+  "Q4 · 破圈低藏": "Q4 · breakout, few saves",
+  "发帖日粉丝": "Followers at posting",
+  "使用最新粉丝快照": "Using latest follower snapshot",
+  "点击左侧或中间卡片，查看完整内容": "Select a card on the left to read the full detail",
+  "核心事实与数字": "Core facts & numbers",
+  "核对红线": "Fact-check boundaries",
+  "推荐切入角度": "Suggested angles",
+  "原始内容与核对日志": "Original content & verification log",
+  "匹配爆款钩子参考": "Matching breakout hooks",
+  "暂无匹配钩子": "No matching hooks yet",
+  "做这条": "Do this",
+  "不做·归档": "Pass · archive",
+  "转给Editor深挖": "Research with Editor",
+  "Scout 还没写入可追评论": "Scout has not written comments to join yet"
+});
+  Object.assign(EN, {
+    "已评":"Commented", "演示模式 · ⌘⇧D":"Demo mode · ⌘⇧D", "去抢评 ↗":"Join conversation ↗", "调研":"Research", "已转":"Sent",
+    "待接":"Waiting", "当前筛选没有快讯":"No news matches this filter", "扫描时回复":"Replies at scan",
+    "别碰":"Avoid", "素材包":"Idea pack", "读取失败":"Read failed", "待回评论":"Replies to send",
+    "发帖与评论":"Posting & replies", "还有":"More", "条评论":"comments", "演示模式已关闭":"Demo mode off",
+    "开方刻度":"Square-root scale", "篇用最新粉丝快照":"posts use the latest follower snapshot",
+    "灰段与黑段分别以最大曝光、最大关注开方缩放到 15 格；黑底灰顶，同列覆盖；关注为帖子口径。":"Views and follows use separate square-root scales across 15 cells. Black overlays the bottom of gray in the same column; follows use post attribution.",
+    "待接 / 调研中 / 已备好":"Waiting / in progress / ready", "链接":"Link"
+  });
+  Object.assign(EN, {"数字反差":"Numerical contrast","自曝失败":"Sharing a failure","反常识":"Counterintuitive","提问":"Question","清单":"List","前后对比":"Before and after","故事开场":"Story opening","宣言":"Declaration","暂无爆帖":"No breakout posts yet","暂无够格的可追评论":"No eligible comments to join", "名单":"List","名单外":"Outside list","对标":"Benchmark","关注你":"Follows you","手动":"Manual","加入":"Add","移出":"Remove","恢复":"Restore","已移出":"Removed","手动加入":"Manually added","关注你的大号":"Large accounts following you","移出名单":"Remove from list","管理名单":"Manage list","知道了":"Got it","关闭":"Close","账号或 X 链接":"Handle or X link","请输入有效的账号或 X 链接":"Enter a valid handle or X link","新关注里有":"New followers include","个大号":"large account(s)","不够格，默认不推":"below threshold, hidden by default","对标名单读取失败，暂按空名单处理":"Benchmark list unavailable; treated as empty","钩子参考":"Hook references","按套路挑，不是按这条内容算出来的":"Selected by pattern, not calculated from this content","本周还没有钩子候选":"No hook candidates this week","钩子候选":"Hook candidate","爆帖":"Breakout post","未分层":"Untiered","我的开头":"My openings","点开率":"Open rate","已验证":"Verified","曝光":"Impressions","关注数":"Follows","你的原创帖点开率中位数":"Your original posts’ median open rate","曝光 ≥ 500":"impressions ≥ 500","等今晚数据更新后出现":"Available after tonight’s data update","暂无符合曝光门槛的数据":"No posts meet the impression threshold"});
+  let lang = ls.get("lang", "en");
+  // 演示模式（⌘⇧D）：界面纯英文 + 卡片内容由 Editor 翻成英文 + 隐藏产品名、矩阵账号、评论者账号、Product marketing
+  let demo = ls.get("demo", false);
+  const CJK = /[\u3400-\u9fff]/;
+  const mask = (t) => String(t);
+  let trCache = ls.get("tr", {}); const trQueue = new Set(); let trBusy = false, trOff = false, sampler, trWait = 0, trSize = 20;
+  const T = (zh) => { const t = (lang === "en" || demo) ? (EN[zh] ?? (CJK.test(String(zh)) ? (demo ? X(String(zh)) : zh) : zh)) : zh; return demo ? mask(t) : t };
+  function X(text) {
+    if (!demo || !text) return text;
+    if (!CJK.test(text)) return mask(text);
+    if (trCache[text] && !CJK.test(trCache[text])) return mask(trCache[text]);
+    if (trCache[text] === "") return "";
+    if (trOff) return "";
+    trQueue.add(text); return "Translating…";
+  }
+  async function flushTr() {
+    if (!demo || trBusy || trOff || !trQueue.size) return; if (Date.now() < trWait) { clearTimeout(flushTr.t); flushTr.t = setTimeout(flushTr, trWait - Date.now() + 50); return }
+    trBusy = true;
+    try {
+      sampler ??= await window.claude?.use?.("sample").catch(() => null);
+      if (!sampler?.json) { trOff = true; trQueue.clear(); if(lastData) render(lastData); return }
+      const batch = [...trQueue].slice(0, trSize);
+      const out = await sampler.json(
+        "Translate each string in this JSON array into natural, concise English for an English-speaking audience. Keep URLs, numbers, @handles and English words as they are. " +
+        "Return only a JSON array of strings with exactly the same length and order.\n\n" + JSON.stringify(batch), { modelTier: "quick" });
+      if (Array.isArray(out) && out.length === batch.length && out.every(s => typeof s === "string" && !CJK.test(s))) {
+        batch.forEach((k, i) => { trCache[k] = String(out[i]); trQueue.delete(k) }); trSize = Math.min(20, trSize * 2);
+        const keys = Object.keys(trCache); if (keys.length > 800) for (const k of keys.slice(0, keys.length - 800)) delete trCache[k];
+        ls.set("tr", trCache);
+      } else { if (trSize > 1) trSize = Math.max(1, Math.floor(trSize / 4)); else { trQueue.delete(batch[0]); trCache[batch[0]] = ""; } trWait = Date.now() + 3000 }
+    } catch (e) { trWait = Date.now() + 30000; if (e && e.code === "not_granted") { trOff = true; trQueue.clear() } }
+    finally { trBusy = false }
+    if (lastData) render(lastData);
+  }
+  function applyLang() {
+    if (!document.querySelectorAll || !document.documentElement) return;
+    document.documentElement.lang = (lang === "en" || demo) ? "en" : "zh-CN";
+    document.title = "Content Hub Demo";
+    const dx = $("demoExit"); if (dx) dx.hidden = !demo;
+    const rd = $("railDemo"); if (rd) { rd.classList.toggle("on", !!demo); rd.setAttribute("aria-pressed", demo ? "true" : "false"); rd.title = demo ? "Exit demo · ⌘⇧D" : "演示模式 · ⌘⇧D" }
+    document.querySelectorAll("[data-t]").forEach(e => { e.dataset.zh ??= e.textContent; e.textContent = T(e.dataset.zh) });
+    document.querySelectorAll("[data-tp]").forEach(e => { e.dataset.zhp ??= e.placeholder; e.placeholder = T(e.dataset.zhp) });
+    document.querySelectorAll("[data-ta]").forEach(e => { e.dataset.zha ??= e.getAttribute("aria-label"); e.setAttribute("aria-label", T(e.dataset.zha)) });
+    document.querySelectorAll("#langSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+  }
+
+  // ---------- 时间（太平洋时间） ----------
+  const ptParts = (d) => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(d).filter(p => p.type !== "literal").map(p => [p.type, p.value === "24" ? "00" : p.value]));
+  const ptStamp = (d) => { const p = ptParts(d); return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}` };
+  const ptSec = (d) => new Intl.DateTimeFormat("en-GB", { timeZone: "America/Los_Angeles", second: "2-digit" }).format(d).padStart(2, "0");
+  const youId = (d) => { const s = ptStamp(d); return `${s.slice(0, 10).replace(/-/g, "")}-${s.slice(11).replace(":", "")}${ptSec(d)}-you` };
+  const normUrl = (u) => { try { const x = new URL(u); return (x.hostname.replace(/^(www\.|mobile\.)/, "").replace(/^twitter\.com$/, "x.com") + x.pathname.replace(/\/+$/, "")).toLowerCase() } catch { return u } };
+  const isCode = (e, code) => e?.code === code || String(e?.message || "").startsWith(code);
+  const ptDay = (d) => ptStamp(d).slice(0, 10);
+  const hm = (s,d) => s ? (s.slice(0,10) === d.today ? s.slice(11,16) : s.slice(0,10) === d.yest ? T('昨天')+' '+s.slice(11,16) : s.slice(5,10)) : '—';
+  const compact = (s) => s.replace(/-/g, "");
+
+  // ---------- 解析卡片 ----------
+  function parseCards(text, file) {
+    const L = text.split(/\r?\n/), out = [];
+    const isOpen = (i) => L[i] !== undefined && L[i].trim() === "---" && /^[A-Za-z_]+:/.test(L[i + 1] || "");
+    let i = 0;
+    while (i < L.length) {
+      if (!isOpen(i)) { i++; continue }
+      const fm = {}; let j = i + 1;
+      while (j < L.length && L[j].trim() !== "---") { const m = L[j].match(/^([A-Za-z_]+):\s*(.*)$/); if (m) fm[m[1]] = m[2].trim(); j++ }
+      let k = j + 1; const body = [];
+      while (k < L.length && !isOpen(k)) { body.push(L[k]); k++ }
+      fm.body = body.join("\n").trim(); fm.file = file;
+      fm.sources = (fm.sources || "").replace(/^\[|\]$/g, "").split(",").map(s => s.trim()).filter(Boolean);
+      out.push(fm); i = k;
+    }
+    return out;
+  }
+
+  // Each page load creates a fresh virtual filesystem. No device files are accessed.
+  const demoFiles = new Map(), demoTimes = new Map(), demoDirs = new Set([HUB, RESEARCH]);
+  const missing = path => Object.assign(new Error(`Missing sample file: ${path}`), {code:'ENOENT'});
+  const demoFs = {
+    async readdir(path) {
+      const prefix = path.replace(/\/$/, '') + '/', entries = new Map();
+      for (const key of [...demoFiles.keys(), ...demoDirs]) if (key.startsWith(prefix)) {
+        const rest = key.slice(prefix.length), name = rest.split('/')[0];
+        if (name) entries.set(name, {name, isFile: !rest.includes('/') && demoFiles.has(key), isDirectory: rest.includes('/') || demoDirs.has(key)});
+      }
+      if (!entries.size && !demoDirs.has(path)) throw missing(path);
+      return [...entries.values()];
+    },
+    async readFile(path) { if (!demoFiles.has(path)) throw missing(path); return demoFiles.get(path); },
+    async stat(path) { if (!demoFiles.has(path) && !demoDirs.has(path)) throw missing(path); return {mtimeMs:demoTimes.get(path) || Date.now(), isFile:demoFiles.has(path)}; },
+    async exists(path) { return demoFiles.has(path) || demoDirs.has(path); },
+    async mkdir(path) { demoDirs.add(path); },
+    async writeFile(path, text) { demoFiles.set(path, String(text)); demoTimes.set(path, Date.now()); demoDirs.add(path.slice(0,path.lastIndexOf('/'))); },
+    async appendFile(path, text) { await this.writeFile(path, (demoFiles.get(path) || '') + text); }
+  };
+  function seedDemo() {
+    const now = new Date(), today = ptDay(now), yesterday = ptDay(new Date(now-864e5));
+    const put = (path,text) => { demoFiles.set(`${HUB}/${path}`, text); demoTimes.set(`${HUB}/${path}`, +now); demoDirs.add(`${HUB}/${path.slice(0,path.lastIndexOf('/'))}`); };
+    const card = (fields, body) => `---\n${Object.entries(fields).map(([k,v])=>`${k}: ${v}`).join('\n')}\n---\n\n${body}\n\n`;
+    const themes = ['Sample: a fictional lab ships a coding model','Sample: a creator shares a launch teardown','Sample: compare two editing workflows','Sample: a small team tests a clearer signup page'];
+    const groups = {feed:'快讯',packs:'素材包',decisions:'决策卡',research:'调研单',posts:'发帖',comments:'可追评论',qa:'质检',hooks:'低粉爆款',actions:'操作'};
+    for (const dir of [...Object.keys(groups),'targets','angles','metrics','ledgers']) demoDirs.add(`${HUB}/${dir}`);
+    for (const [dir,type] of Object.entries(groups)) for (let i=0;i<4;i++) {
+      const day = i===3 ? yesterday : today, owner = ({feed:['script','scout','researcher'][i%3],decisions:'editor',qa:'auditor',posts:'scout'})[dir] || 'researcher';
+      const stamp = ptStamp(new Date(now-(i===3?864e5:0)-i*6e4));
+      const f = {id:`sample-${dir}-${i}`,type,line:i===2?'Product marketing':'Personal brand',platform:dir==='research'?'Web':'X',direction:'Creator workflows',owner,status:'新',created:`${stamp} PT`,sources:`[https://example.com/sample/${dir}/${i}]`};
+      let body=`# ${themes[i]}\n\nThis fictional example explores AI tools, creator workflows, and sustainable audience growth. Review the source, choose a small experiment, and record what you learn.\n\nA practical next step: compare the same task with a simple checklist.`;
+      if(dir==='comments') Object.assign(f,{type:i===2?'待回评论':type,author:'example',followers:12000,postedAt:stamp,link:`https://x.com/example/status/${100+i}`,post:'A sample discussion about creative workflows'});
+      if(dir==='research') { f.status=i===0?'已备好':i===1?'调研中':'新'; body+='\n\nDeliverable: a source list and three testable ideas.'; }
+      if(dir==='hooks') Object.assign(f,{views:24000+i*6000,followers:600,ratio:40+i*10,hookTier:i===3?'爆帖':'钩子候选',pattern:'提问',link:`https://x.com/example/status/${200+i}`});
+      if(dir==='posts') Object.assign(f,{date:day,link:`https://x.com/example/status/${300+i}`});
+      if(dir==='feed' && i===1) { f.status='可追'; body+='\n\n可追\n\nAngles:\n1. What changed for a solo creator, in one example.\n2. The tradeoff nobody mentions.\n3. A 3-step test readers can try today.'; }
+      if(dir==='actions') Object.assign(f,{target:`sample-feed-${i}`,action:i===0?'不追':'已看',by:'you'});
+      const filename = dir === "research" ? `${dir}/${day}_sample-${i}_${owner}.md` : `${dir}/${day}_${owner}.md`;
+      put(filename,(demoFiles.get(`${HUB}/${filename}`)||'')+card(f,body));
+    }
+    const targetFields={id:'sample-targets',type:'名单',line:'Personal brand',platform:'X',owner:'editor',status:'新',created:`${ptStamp(now)} PT`,sources:'[]',myFollowers:1500,threshold:4476};
+    put('targets/big_followers_Editor.md',card(targetFields,'- @example 粉丝 12000'));
+    put('targets/manual_list_Editor.md',card({...targetFields,id:'sample-manual'},'## 加入\n- @example\n\n## 移出\n'));
+    put(`targets/new_followers_${today}_Editor.md`,card({...targetFields,id:'sample-followers',bigNew:1},'- @example 粉丝 12000'));
+    put('benchmarks.md','Sample benchmark accounts: @example');
+    const days={}, posts=[];
+    for(let i=0;i<30;i++) {
+      const date=ptDay(new Date(now-(29-i)*864e5)), impressions=1800+i*310;
+      days[date]={posts:2,replies:4,postImpressions:impressions,postFollows:12+i*2,postProfileVisits:90+i*6,replyImpressions:600+i*70,replyFollows:3,replyProfileVisits:25+i};
+      put(`metrics/${date}_scout.md`,card({id:`snapshot-${i}`,type:'数据',platform:'X',owner:'scout',created:`${date} 00:00 PT`,followers:100+i*48,sources:'[]'},'Sample daily follower snapshot.'));
+      for(let j=0;j<2;j++) posts.push({id:`sample-${i}-${j}`,link:`https://x.com/example/status/${10000+i*2+j}`,postedAt:`${date}T12:00:00Z`,date,firstLine:themes[(i+j)%4],media:j?'image':'text',impressions:Math.round(impressions*(j?.35:.65)),likes:30+i*2,replies:4+j,reposts:2+j,bookmarks:20+i*3,shares:2,follows:6+i,profileVisits:45+i*3});
+    }
+    put('metrics/x_analytics_Editor.json',JSON.stringify({source:'Fictional sample data',fetched_at:now.toISOString(),note:'Generated locally for this demo; all figures are fictional.',days,posts}));
+    put('hooks/hook_library.md','Sample hook library: ask a concrete question; explain one tradeoff.');
+    put('fetch.log',`${ptStamp(now)} Sample feed refreshed`);
+  }
+  seedDemo();
+  window.demoFs = demoFs;
+  window.demoDebug = {load, parseCards, files:demoFiles};
+
+  async function readDir(sub) {
+    try { return (await demoFs.readdir(`${HUB}/${sub}`)).filter(e => e.isFile && e.name.endsWith(".md")).map(e => e.name).sort() }
+    catch (e) { if (!isCode(e, "ENOENT")) readErrors.push(`${sub}: ${e.message}`); return [] }
+  }
+  async function readCards(sub, pred) {
+    const names = (await readDir(sub)).filter(pred);
+    const all = [];
+    for (const n of names) {
+      try { all.push(...parseCards(await demoFs.readFile(`${HUB}/${sub}/${n}`, "utf8"), `${sub}/${n}`)) }
+      catch (e) { readErrors.push(`${sub}/${n}：${e.message}`) }
+    }
+    return all;
+  }
+  async function readText(path) { try { return await demoFs.readFile(path, "utf8") } catch { return null } }
+  async function mtime(path) { try { const s = await demoFs.stat(path); return s.mtimeMs || (s.mtime ? new Date(s.mtime).getTime() : null) } catch { return null } }
+
+  // ---------- 读取全部数据 ----------
+  async function load() {
+    const now = new Date(), today = ptDay(now), yest = ptDay(new Date(now - 864e5));
+    readErrors = [];
+    const dayOk = (n) => n.startsWith(today) || n.startsWith(yest);
+    const [feed, packs, posts, decisions, actions, research] = await Promise.all([
+      readCards("feed", dayOk), readCards("packs", n => n.startsWith(today)), readCards("posts", n => n.startsWith(today)),
+      readCards("decisions", dayOk), readCards("actions", () => true), readCards("research", () => true)]);
+    const researchDone = (await readCards("actions", () => true)).filter(a => a.action === "已发布");
+    const postTexts = [];
+    for (const n of (await readDir("posts")).filter(n => n.startsWith(today))) postTexts.push(await readText(`${HUB}/posts/${n}`) || "");
+    const health = {};
+    for (const src of ["script", "scout", "researcher"]) health[src] = await mtime(`${HUB}/feed/${today}_${src}.md`) || await mtime(`${HUB}/feed/${yest}_${src}.md`);
+    const [metrics, comments] = await Promise.all([readCards("metrics", n => n.endsWith(".md")), readCards("comments", () => true)]);
+    const commentFiles = (await readDir("comments")).length;
+    const ledgers = [];
+    try {
+      for (const e of await demoFs.readdir(RESEARCH)) if (e.isFile && /^ledger-(weekly|8day).*\.md$/.test(e.name)) ledgers.push(await readText(`${RESEARCH}/${e.name}`) || "");
+    } catch (e) { if (!isCode(e, "ENOENT")) readErrors.push(T("Researcher X 周数据：") + e.message) }
+    health.editor = await mtime(`${HUB}/decisions/${today}_Editor.md`) || await mtime(`${HUB}/decisions/${yest}_Editor.md`);
+    health.scoutPosts = await mtime(`${HUB}/posts/${today}_scout.md`);
+    health.auditor = await mtime(`${HUB}/qa/${today}_auditor.md`) || await mtime(`${HUB}/qa/${yest}_auditor.md`);
+    const qa = await readCards("qa", dayOk);
+    const angles = await readCards("angles", () => true);
+    const hooks = await readCards("hooks", n => /^\d{4}-\d{2}-\d{2}_/.test(n) && n.slice(0, 10) >= ptDay(new Date(now - 6 * 864e5)));
+    const [bigText,manualTargets,benchmarkText]=await Promise.all([readText(`${HUB}/targets/big_followers_Editor.md`),readText(`${HUB}/targets/manual_list_Editor.md`),readText(ACCOUNTS)]);
+    const bigTargets=parseCards(bigText||'','targets/big_followers_Editor.md')[0]||{};
+    const newName=(await readDir('targets')).filter(n=>/^new_followers_\d{4}-\d{2}-\d{2}_Editor\.md$/.test(n)).at(-1);
+    const newFollowers=newName?(parseCards(await readText(`${HUB}/targets/${newName}`)||'',`targets/${newName}`)[0]||null):null;
+    if(newFollowers&&!newFollowers.id)newFollowers.id=`targets/${newName}`;
+    let backend = null;
+    try {
+      backend = JSON.parse(await demoFs.readFile(`${HUB}/metrics/x_analytics_Editor.json`, "utf8"));
+      if (!backend || typeof backend.days !== "object" || !Array.isArray(backend.posts)) throw new Error("Invalid backend data");
+    } catch(e) { backend = null; if (!isCode(e,"ENOENT")) readErrors.push(`metrics/x_analytics_Editor.json: ${e.message}`); }
+    // Last write across agent-owned files, including older-than-yesterday files.
+    const dirs = ["feed", "metrics", "research", "decisions", "qa", "posts", "hooks", "comments", "packs"];
+    const lists = await Promise.all(dirs.map(async dir => [dir, await readDir(dir)]));
+    for (const [agent, suffix] of [["script","script"],["scout","scout"],["researcher","researcher"],["editor","(?:Editor|editor)"],["auditor","auditor"]]) {
+      const re = new RegExp(`_${suffix}\\.md$`);
+      const paths = lists.flatMap(([dir,names]) => names.filter(n => re.test(n)).sort().map(n => `${HUB}/${dir}/${n}`));
+      if (agent === "editor") paths.push(`${HUB}/metrics/x_analytics_Editor.json`);
+      const times = await Promise.all(paths.map(mtime)); health[agent] = Math.max(health[agent] || 0, ...times.filter(Boolean)) || null;
+    }
+    const logText = await readText(FETCH_LOG);
+    health.scriptLog = logText ? logText.trim().split("\n").pop() : null;
+    const lm = health.scriptLog && health.scriptLog.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2})/);
+    if (lm) { const logMs = await mtime(FETCH_LOG); if (logMs && (!health.script || logMs > health.script)) health.script = logMs }
+    return { bigTargets,manualTargets,benchmarkText,newFollowers, now, today, yest, feed, packs, posts, postTexts, decisions, actions, research, researchDone, health, metrics, backend, comments, commentFiles, ledgers, qa, angles, hooks, readErrors: [...new Set(readErrors)] };
+  }
+
+  // ---------- 渲染工具 ----------
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
+  const lineOf = (c) => (c.line || "").startsWith("Product marketing") ? "app" : "ip";
+  const passFilter = (c) => (filter === "all" || lineOf(c) === filter);
+  function lineChip(c) { const a = lineOf(c) === "app"; return el("span", "chip " + (a ? "app" : "ip"), a ? (c.line.split(":")[1] || T("Product marketing")) : T("Personal brand")) }
+  const ownerName = { scout: "Scout", researcher: "Researcher", script: "Script", editor: "Editor", you: "You", auditor: "Auditor" };
+  function srcLinks(c) {
+    const box = el("div", "src");
+    c.sources.filter(s => /^https:\/\//.test(s)).slice(0, 3).forEach((s, i) => {
+      if (i) box.append(" · ");
+      const a = el("a", null, (() => { try { return new URL(s).hostname.replace(/^www\./, "") } catch { return T("链接") } })());
+      a.href = s; a.target = "_blank"; a.rel = "noopener"; box.append(a);
+    });
+    return box;
+  }
+  function richText(s) { // 把【来源】标题 的标题部分加粗
+    const box = el("div", "text"); const m = s.match(/^(【[^】]+】)?([^\n]*)([\s\S]*)$/);
+    if (m && m[1]) { box.append(el("span", "muted", m[1] + " ")); box.append(el("b", null, m[2])); box.append(m[3]) } else box.textContent = s;
+    return box;
+  }
+  function latestAction(actions, id) { let a = null; for (const x of actions) if (x.target === id && (!a || (x.created || "") >= (a.created || ""))) a = x; return a }
+
+  const researchTransfers = new Set();
+  async function writeAction(target, action, extra = {}) {
+    const transfer = action === '调研';
+    if (transfer && (researchTransfers.has(target) || lastData?.actions.some(a=>a.target===target && a.action==='调研'))) return false;
+    if (transfer) researchTransfers.add(target);
+    try {
+      const now = new Date(), day = ptDay(now), path = `${HUB}/actions/${day}_you.md`;
+      const prev = await readText(path) || "";
+      if (transfer && parseCards(prev,'').some(a=>a.target===target && a.action==='调研')) return false;
+      const n = (prev.match(/^id: /gm) || []).length + 1;
+      let block = `---\nid: ${youId(now)}-${String(n).padStart(2, "0")}\ntype: 操作\ntarget: ${target}\naction: ${action}\nby: you\n`;
+      for (const [k, v] of Object.entries(extra)) block += `${k}: ${v}\n`;
+      block += `created: ${ptStamp(now)} PT\n---\n`;
+      await demoFs.mkdir(`${HUB}/actions`, { recursive: true }).catch(() => {});
+      await demoFs.appendFile(path, (prev ? "\n" : "") + block, "utf8");
+      return true;
+    } catch(e) { if(transfer) researchTransfers.delete(target); throw e; }
+  }
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200) }
+
+  function actButtons(card, actions, choices) {
+    const labels = new Set(choices.map(c => c[0]));
+    const box = el("div", "acts"); const a = latestAction(actions.filter(x => labels.has(x.action)), card.id);
+    if (a) { box.append(el("span", "done", `${T("已标记")}「${T(a.action)}」 · ${(a.created || "").slice(11, 16)}`)); return box }
+    for (const [label, primary] of choices) {
+      const b = el("button", "btn" + (primary ? " primary" : ""), T(label));
+      b.onclick = async () => { b.disabled = true; try { await writeAction(card.id, label); if (label === "追" && card._note) genAngles(card); toast(`${T("已记下")}「${T(label)}」`); refresh() } catch (e) { toast(T("写入失败：") + e.message); b.disabled = false } };
+      box.append(b);
+    }
+    return box;
+  }
+
+  // ---------- 点「追」→ 当场出 3 个角度（写进 angles/日期_you.md） ----------
+  const openRs = new Set();
+  const genBusy = new Set();
+  const oneLine = (v) => String(v || "").replace(/\s+/g, " ").replace(/^-{3,}/, "—").trim().slice(0, 400);
+  function parseAngles(body) {
+    return (body || "").split(/^\s*\d+[.、]\s*/m).map(x => x.trim()).filter(Boolean).map(x => {
+      const g = (k) => { const m = x.match(new RegExp("^\\s*" + k + "[:：]\\s*(.+)$", "m")); return m ? m[1].trim() : "" };
+      return { angle: g("角度"), hook: g("钩子"), why: g("理由") };
+    }).filter(a => a.angle || a.hook);
+  }
+  async function genAngles(card) {
+    if (genBusy.has(card.id)) return;
+    genBusy.add(card.id);
+    try {
+      if (lastData) render(lastData);
+      sampler ??= await window.claude?.use?.("sample").catch(() => null);
+      if (!sampler?.json) toast("Open this in Claude to try live angles");
+      const note = card._note && card._note !== card ? card._note.body : "";
+      const links = (card.sources || []).filter(x => /^https?:/.test(x)).slice(0, 3);
+      const libRaw = await readText(`${HUB}/hooks/hook_library.md`) || "";
+      const lib = (libRaw.split(/^## /m).find(s => s.startsWith("套路排行")) || "").slice(0, 1500);
+      const prompt =
+        "You help a solo builder decide how to post about a news item on X. Audience: English-speaking indie builders and people who use AI tools every day. Voice: a curious builder who tries things, talks plainly, no hype.\n\n" +
+        "News card:\n<card>\n" + String(card.body || "").slice(0, 2000) + "\n</card>\nSources: " + (links.join(" ") || "none") + "\n" +
+        (note ? "A teammate's notes on why it may be worth posting:\n<notes>\n" + String(note).slice(0, 1500) + "\n</notes>\n" : "") +
+        (lib ? "Hook patterns that recently worked for small accounts (borrow the structure only, never copy wording):\n<patterns>\n" + lib + "\n</patterns>\n" : "") +
+        "\nGive exactly 3 clearly different angles (for example: a hands-on test to run, a contrarian take, what it changes for builders, a question to ask the audience). For each:\n" +
+        "- angle: the angle, one short sentence in English.\n" +
+        "- hook_en: the post's first line in English, under 20 words, that makes a builder stop scrolling. Clear first, curious second.\n" +
+        "- why: one short sentence in English on why this angle fits this news.\n\n" +
+        "Rules: use only facts in the card and notes. Never invent numbers, quotes or results, and never claim the poster already tried or built something. No politics. No medical dosing or health claims. No hashtags, no emojis, no hype phrases like \"game-changer\", \"here's the thing\", \"let that sink in\", \"unlock\". Do not write the full post.\n" +
+        "Return only JSON: {\"angles\":[{\"angle\":\"\",\"hook_en\":\"\",\"why\":\"\"}]}";
+      const samples = {angles: [
+        {angle: "Plan a small comparison", hook: "Sample angle: what would make this tool useful in your workflow?", why: "A repeatable test gives readers a concrete starting point."},
+        {angle: "Explore the tradeoff", hook: "Sample angle: a faster demo still needs a reliability check.", why: "Compare speed and quality without inventing results."},
+        {angle: "Ask creators about their process", hook: "Sample angle: which part of your creative process would you test first?", why: "An open question invites practical examples."}
+      ]};
+      let out = samples, liveAngles = false;
+      if (sampler?.json) {
+        try { out = await sampler.json(prompt, { modelTier: "default" }); liveAngles = true; }
+        catch { toast("Open this in Claude to try live angles"); }
+      }
+      const raw = Array.isArray(out) ? out : (out && Array.isArray(out.angles) ? out.angles : []);
+      const list = raw.map(a => ({ angle: oneLine(a.angle || a.angle), hook: oneLine(a.hook_en || a.hook), why: oneLine(a.why || a.why) }))
+        .filter(a => a.angle && a.hook).slice(0, 3);
+      if (list.length !== 3) throw new Error(T("没生成出能用的角度，再点一次试试"));
+      const now = new Date(), path = `${HUB}/angles/${ptDay(now)}_you.md`;
+      const prev = await readText(path) || "";
+      const n = (prev.match(/^id: /gm) || []).length + 1;
+      let block = `---\nid: ${youId(now)}-a${String(n).padStart(2, "0")}\ntype: 角度\ntarget: ${card.id}\nline: ${card.line || "Personal brand"}\nplatform: X\nowner: you\nby: editor-app\ncreated: ${ptStamp(now)} PT\nsources: [${links.join(", ")}]\n---\n\n`;
+      list.forEach((a, i) => { block += `${i + 1}. 角度：${a.angle}\n   钩子：${a.hook}\n   理由：${a.why}\n` });
+      await demoFs.mkdir(`${HUB}/angles`, { recursive: true }).catch(() => {});
+      await demoFs.appendFile(path, (prev ? "\n" : "") + block, "utf8");
+      toast(liveAngles ? T("角度好了") : "Open this in Claude to try live angles");
+    } catch (e) { toast(T("生成失败：") + (e && e.code === "rate_limited" ? T("太频繁，过一会儿再试") : (e && (e.message || e.code)) || "")) }
+    finally { genBusy.delete(card.id); refresh() }
+  }
+  function angleBox(c, d) {
+    const chased = latestAction(d.actions.filter(x => x.action === "追" || x.action === "不追"), c.id);
+    let mine = null; for (const a of d.angles || []) if (a.target === c.id && (!mine || (a.created || "") >= (mine.created || ""))) mine = a;
+    const busy = genBusy.has(c.id);
+    if (!mine && !busy && !(chased && chased.action === "追")) return null;
+    const box = el("div", "angles mine"), head = el("div", "muted", T("Editor的 3 个角度"));
+    box.append(head);
+    if (busy) { box.append(el("div", "muted", T("正在想角度…"))); return box }
+    if (mine) {
+      head.textContent += " · " + (mine.created || "").slice(11, 16);
+      for (const a of parseAngles(mine.body)) {
+        const it = el("div", "ang");
+        it.append(el("div", "ang-a", X(a.angle)));
+        if (a.hook) {
+          const hk = el("div", "ang-h"); hk.append(el("span", null, X(a.hook)));
+          const cp = el("button", "btn", T("复制"));
+          cp.onclick = async () => { try { await navigator.clipboard.writeText(a.hook); toast(T("已复制")) } catch { toast(T("复制失败")) } };
+          hk.append(cp); it.append(hk,el("span","chip",T(hookTier(c))+(c.drivenBy?" · "+X(c.drivenBy):"")));
+        }
+        if (a.why) it.append(el("div", "muted", X(a.why)));
+        box.append(it);
+      }
+    }
+    const acts = el("div", "acts"), again = el("button", "btn", T(mine ? "再来一组" : "生成角度"));
+    again.onclick = () => genAngles(c); acts.append(again); box.append(acts);
+    return box;
+  }
+
+  // ---------- 爆款钩子 ----------
+  let hookTab = ls.get("hookTab") || "低粉";
+  const openHk = new Set();
+  const kfmt = (v) => v == null ? "—" : v >= 10000 ? ((lang === "en" || demo) ? Math.round(v / 1000) + "K" : (v / 10000).toFixed(v >= 100000 ? 0 : 1) + "万") : Math.round(v).toLocaleString();
+  function hookField(body, k) { const m = String(body || "").match(new RegExp("^\\s*" + k + "[:：]\\s*(.+)$", "m")); return m ? m[1].trim() : "" }
+  function renderHooks(d) {
+    const box = $("hooks"); if (!box) return; box.replaceChildren();
+    document.querySelectorAll("#hookTabs button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.hk === hookTab)); b.onclick = () => { hookTab = b.dataset.hk; ls.set("hookTab", hookTab); renderHooks(lastData) } });
+    if(hookTab==='我的开头'){renderOpenRates(d,box);return}
+    const want = hookTab === "对标" ? "对标爆款" : "低粉爆款";
+    const seen = new Set(), list = [];
+    const ratio = (c) => num(c.ratio) ?? ((num(c.views) && num(c.followers)) ? num(c.views) / num(c.followers) : 0);
+    // 门槛（You 11-30 定）：低粉爆款 = 浏览 ≥ 1 万 且 ≥ 粉丝 20 倍；对标爆款 = ≥ 粉丝 20 倍
+    const passes = (c) => ratio(c) >= 20 && (want !== "低粉爆款" || (num(c.views) || 0) >= 10000);
+    for (const c of validHooks(d).filter(c => ["钩子候选","爆帖"].includes(hookTab)?hookTier(c)===hookTab:c.type === want)) { const k = c.link ? normUrl(c.link) : c.id; if (seen.has(k)) continue; seen.add(k); list.push(c) }
+    list.sort((a, b) => (b.created || "").slice(0, 10).localeCompare((a.created || "").slice(0, 10)) || ratio(b) - ratio(a));
+    $("hookMeta").textContent = `${T("近 7 天")} · ${list.length} ${T("条")}`;
+    if (!list.length) { box.append(el("div", "empty", T(hookTab === "钩子候选" ? "本周还没有钩子候选" : hookTab === "爆帖" ? "暂无爆帖" : hookTab === "对标" ? "对标账号这周还没有超常帖记录。" : "还没有过线的低粉爆款（浏览 ≥ 1 万且 ≥ 粉丝 20 倍）。Scout 每天 00:30 写一次。"))); return }
+    for (const c of list.slice(0, 12)) {
+      const hook = hookField(c.body, "钩子") || String(c.body || "").trim().split("\n")[0];
+      const it = el("div", "ang");
+      const hk = el("div", "ang-h"); hk.append(el("span", null, X(hook)));
+      const cp = el("button", "btn", T("复制"));
+      cp.onclick = async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(X(hook)); toast(T("已复制")) } catch { toast(T("复制失败")) } };
+      cp.onkeydown = e => e.stopPropagation();
+      hk.append(cp); it.append(hk,el("span","chip",T(hookTier(c))+(c.drivenBy?" · "+X(c.drivenBy):"")));
+      const hkey = c.id || c.link || hook;
+      const meta = [!demo && c.account ? "@" + String(c.account).replace(/^@/, "") : "", `${T("粉丝")} ${kfmt(num(c.followers))}`, `${T("浏览")} ${kfmt(num(c.views))}`, ratio(c) ? Math.round(ratio(c)) + "×" : "", T(hookField(c.body, "套路") || c.pattern || ""), c.format || ""].filter(Boolean).join(" · ");
+      const m = el("div", "muted", X(meta)); it.append(m);
+      const more = el("div", "angles"); more.hidden = !openHk.has(hkey);
+      for (const k of ["为什么火", "我能套的模板"]) { const v = hookField(c.body, k); if (v) more.append(el("div", null, `${T(k)}：${X(v)}`)) }
+      if (c.link && /^https:\/\//.test(c.link)) { const a = el("a", "src", T("看原帖 ↗")); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; a.onclick = e => e.stopPropagation(); more.append(a) }
+      it.append(more); it.style.cursor = "pointer"; it.tabIndex = 0;
+      it.onclick = it.onkeydown = (e) => { if (e.type === "keydown" && e.key !== "Enter") return; more.hidden = !more.hidden; more.hidden ? openHk.delete(hkey) : openHk.add(hkey) };
+      box.append(it);
+    }
+  }
+
+  // ---------- 渲染 ----------
+  // v5 interface state is independent of the on-disk action protocol.
+  const M = ContentHubMetrics;
+  const num = M.number;
+  let view = ls.get('view','overview'), chartTab = ls.get('chartTab','matrix'), feedFilter = 'all', detailTab = 'current', selected = null;
+  const fmt = (n, decimals = 0) => n == null || !Number.isFinite(n) ? '—' : n.toLocaleString((lang === 'en' || demo) ? 'en-US' : 'zh-CN', { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
+  const pct = n => n == null ? '—' : fmt(n*100,1)+'%';
+  const mult = n => n == null ? '—' : fmt(n,2)+'×';
+  const titleOf = c => String(c.firstLine || c.body || '').split('\n').find(x=>x.trim())?.replace(/^【[^】]+】\s*/, '').replace(/^#+\s*/, '').replace(/\*\*/g,'') || '—';
+  const descOf = c => String(c.body || '').split('\n').filter(x=>x.trim()).slice(1).join(' ').replace(/\*\*/g,'');
+  const isChase = (c,d) => c.status === '可追' || !!d._notes?.[c.id] || /^可追/m.test(c.body || '');
+  const isHandled = (c,d,labels) => !!latestAction(d.actions.filter(a=>labels.includes(a.action)), c.id);
+  function openLink(link,label) { if (!/^https:\/\//i.test(link || '')) return null; const a=el('a','src',T(label)); a.href=link; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
+  function clickable(node, fn) { node.tabIndex=0; node.setAttribute('role','button'); node.onclick=e=>{if(e.target.closest('button,a,input,select,textarea,summary'))return;fn()}; node.onkeydown=e=>{if(e.target!==node)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}; }
+  function selectCard(c,kind='feed',group=null) { selected={id:c.id,kind,group}; detailTab='current'; view='workbench'; ls.set('view',view); if(lastData) render(lastData); requestAnimationFrame(()=>{ $('detailScroll').scrollTop=0; const match=[...document.querySelectorAll('[data-card]')].find(n=>n.dataset.card===c.id); if(!demo)match?.scrollIntoView({block:'nearest',inline:'nearest'}); }); }
+  function goWork(target='feedPanel',mode=null) { if(target==='postPanel'||target==='commentsPanel')$('middleTools').open=true;view='workbench';ls.set('view',view);if(mode)feedFilter=mode;if(target==='hookLibrary')detailTab='hooks';if(lastData)render(lastData);else showView();requestAnimationFrame(()=>{const node=$(target);node?.scrollIntoView({block:'nearest',inline:'nearest'});if(node){node.classList.add('spotlight');setTimeout(()=>node.classList.remove('spotlight'),1500)}}); }
+  function showView() {
+    $('overview').hidden=view!=='overview';$('workbench').hidden=view!=='workbench';document.body.dataset.view=view;motion.ticker?.resume();if(view==='overview')motion.numbers($('kpis'),fmt);
+    document.querySelectorAll('#tabSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)));
+    document.querySelectorAll('[data-nav]').forEach(b=>{b.classList.toggle('active',b.dataset.nav===view);b.setAttribute('aria-pressed',String(b.dataset.nav===view))});
+    if(lastData){renderFollowerNotice(lastData);const h=+ptParts(lastData.now).hour;$('greet').textContent=T(view==='workbench'?'工作台 · 选题与拍板':h<12?'早上好':h<18?'下午好':'晚上好')}
+  }
+  function makeCompact(c,d,kind) {
+    const p=el('div','item-card'+(isChase(c,d)?' chaseable':'')+(selected?.id===c.id?' selected':''));p.dataset.card=c.id;
+    const meta=el('div','meta');if(isChase(c,d))meta.append(el('span','chip hot',T('可追')));if(d._fresh?.has(c.id))meta.append(el('span','chip ip',T('新进')));
+    meta.append(lineChip(c),el('span','chip',T(ownerName[c.owner]||c.owner||'—')),el('span','time',hm(c.created,d)));
+    if(kind==='decision' && c.score != null && c.score !== '')meta.append(el('span','chip',T('评分')+' '+c.score));
+    p.append(meta,el('div','item-title clamp',X(titleOf(c))),el('div','item-preview clamp',X(descOf(c))));
+    const foot=el('div','item-foot');
+    if(kind==='decision') foot.append(actButtons(c,d.actions,[['做',true],['不做',false]]));
+    else foot.append(el('span','muted',T(d.angles.some(a=>a.target===c.id)?'角度已备好':isChase(c,d)?'可追':'观察')));
+    const more=el('button','btn',T('看详情'));more.onclick=()=>selectCard(c,kind);foot.append(more);p.append(foot);clickable(p,()=>selectCard(c,kind));return p;
+  }
+  function prepare(d) {
+    const notes={},base=[];for(const c of d.feed){const m=(c.body||'').match(/^可追[:：]\s*(\S+)/);if(m){if(!notes[m[1]]||(c.created||'')>(notes[m[1]].created||''))notes[m[1]]=c;continue}if(c.status==='报错'){if(!d._feedErr||(c.created||'')>(d._feedErr.created||''))d._feedErr=c;continue}if(c.type==='快讯'||c.type==='读取失败')base.push({...c,sources:[...(c.sources||[])]})}
+    const byUrl=new Map(),kept=[];for(const c of base.sort((a,b)=>(a.created||'').localeCompare(b.created||''))){const u=c.sources.find(s=>/^https?:/.test(s)),key=u?normUrl(u):null;if(!key||!byUrl.has(key)){if(key)byUrl.set(key,c);kept.push(c);continue}const k=byUrl.get(key);if(notes[c.id]&&!notes[k.id]){kept[kept.indexOf(k)]=c;byUrl.set(key,c);c.sources=[...new Set([...c.sources,...k.sources])]}else{k.sources=[...new Set([...k.sources,...c.sources])];if(c.status==='可追')k.status='可追'}}
+    const eff=c=>notes[c.id]&&(notes[c.id].created||'')>(c.created||'')?notes[c.id].created:(c.created||'');const cutoff=ptStamp(new Date(d.now-864e5));
+    d._items=kept.filter(c=>eff(c)>=cutoff&&passFilter(c)).sort((a,b)=>eff(b).localeCompare(eff(a)));d._notes=notes;d._eff=eff;
+    for(const c of d._items)if(isChase(c,d))c._note=notes[c.id]||c;
+    const seenKey=c=>c.id+(notes[c.id]?'+'+notes[c.id].id:'');const seen=new Set(ls.get('seen',[]));if(firstLoad&&!seen.size){d._items.forEach(c=>seen.add(seenKey(c)));ls.set('seen',[...seen])}d._fresh=new Set(d._items.filter(c=>!seen.has(seenKey(c))).map(c=>c.id));d._seen=seen;d._seenKey=seenKey;
+    d._decisionCards=d.decisions.filter(c=>c.type==='决策卡'&&passFilter(c)&&((c.created||'').startsWith(d.today)||!isHandled(c,d,['做','不做'])));d._decs=d._decisionCards.filter(c=>!isHandled(c,d,['做','不做']));
+    const groups=new Map();for(const c of d.research.filter(c=>c.type==='调研单'&&passFilter(c))){const base=c.file.replace(/^research\//,'').replace(/\.md$/,'');const m=base.match(/^(.*)_(scout|researcher|editor|Editor)$/i);const key=m?m[1]:base,g=groups.get(key)||{key,req:null,del:null};if(m){if(!g.del||(c.created||'')>(g.del.created||''))g.del=c}else g.req=c;groups.set(key,g)}
+    d._research=[...groups.values()].sort((a,b)=>!!latestAction(d.researchDone,(a.req||a.del).id)-!!latestAction(d.researchDone,(b.req||b.del).id)||((b.req||b.del).created||'').localeCompare((a.req||a.del).created||''));
+  }
+  const motion = new window.ContentHubMotion.HubMotion();
+  function render(d, realRefresh=false) {
+    motion.beforeRender();motion.syncMode(demo,false);
+    motion.comments(d.comments.filter(c=>c.type==='可追评论').map(c=>c.id),realRefresh);
+    lastData=d;if($('targetManager').open){targetManagerLabels();if(demo)$('targetHandle').value='';renderTargetLists(d)}prepare(d);if(selected&&!findSelected(d))selected=null;if(!selected){const c=d._items.find(c=>isChase(c,d))||d._items[0]||d._decs[0];if(c)selected={id:c.id,kind:d._items.includes(c)?'feed':'decision'}}applyLang();
+    document.querySelectorAll('button[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filter)));
+    $('sub').textContent=`${d.today} · ${T('太平洋时间')} ${ptStamp(d.now).slice(11)} SYNC`;
+    const feed=$('feed');const feedScroll=feed.scrollTop;feed.replaceChildren();
+    const items=d._items.filter(c=>feedFilter==='chase'?isChase(c,d):feedFilter==='new'?d._fresh.has(c.id):true);
+    $('feedCount').textContent=d._items.length;document.querySelectorAll('[data-feed]').forEach(b=>{const n=b.dataset.feed==='chase'?d._items.filter(c=>isChase(c,d)).length:b.dataset.feed==='new'?d._fresh.size:d._items.length;b.textContent=T(b.dataset.feed==='chase'?'只看可追':b.dataset.feed==='new'?'新进':'全部')+' '+n;b.setAttribute('aria-pressed',String(feedFilter===b.dataset.feed))});
+    $('newBadge').hidden=!d._fresh.size;$('newBadge').textContent=`${d._fresh.size} ${T('条新')}`;$('newBadge').onclick=()=>{d._items.forEach(c=>d._seen.add(d._seenKey(c)));ls.set('seen',[...d._seen].slice(-3000));render(d)};
+    if(!items.length)feed.append(el('div','empty',T('当前筛选没有快讯')));for(const c of items)feed.append(makeCompact(c,d,'feed'));feed.scrollTop=feedScroll;
+    const dec=$('decisions');dec.replaceChildren();$('decMeta').textContent=`${d._decisionCards.length} · ${T('Editor每天 07:30 出')}`;if(!d._decisionCards.length)dec.append(el('div','empty',T('今天的决策卡还没出。Editor的每日任务跑完后会出现在这里。')));for(const c of d._decisionCards)dec.append(makeCompact(c,d,'decision'));
+    renderQuota(d);renderResearch(d);renderComments(d,false);renderComments(d,true,true);renderHealth(d);renderHooks(d);motionRealRefresh=realRefresh;renderOverviewSafe(d);motion.finishComments();motionRealRefresh=false;renderDetail(d);showView();
+    $('lineSeg').hidden=demo;$('langSeg').hidden=demo;$('rline').hidden=demo;if(demo)$('rline').value='Personal brand';$('demoExit').hidden=!demo;
+    if(selected&&!findSelected(d)){selected=null;renderDetail(d)}firstLoad=false;if(demo&&trQueue.size)setTimeout(flushTr,0);
+  }
+  function renderQuota(d) {
+    // Preserve v4 union counting, including manual posts without a link.
+    const gPosts=d.posts.filter(c=>c.type==='发帖');let scoutCount=gPosts.length;
+    if(!scoutCount)for(const t of d.postTexts){const m=t.match(/今日已发[:：]\s*(\d+)/);if(m)scoutCount=Math.max(scoutCount,+m[1])}
+    const mine=d.actions.filter(a=>a.action==='已发'&&(a.created||'').startsWith(d.today));
+    const gLinks=new Set(gPosts.map(c=>c.link&&normUrl(c.link)).filter(Boolean)),mLinks=new Set(mine.map(c=>c.link&&normUrl(c.link)).filter(Boolean));
+    const scoutUnlinked=Math.max(0,scoutCount-gLinks.size),scoutNotMatched=[...gLinks].filter(u=>!mLinks.has(u)).length+scoutUnlinked;
+    const count=new Set([...gLinks,...mLinks]).size+scoutUnlinked+Math.max(0,mine.filter(a=>!a.link).length-scoutNotMatched);d._count=d.readErrors.some(e=>/^(posts|actions)[/:]/.test(e))?null:count;
+    $('postCount').textContent=fmt(d._count);$('ringArc').setAttribute('stroke-dasharray',`${Math.min(count/4,1)*194.8} 195`);$('ringArc').setAttribute('stroke',d._count>=4?'#7F9C86':'var(--accent)');
+    const used=new Set([...gPosts.map(c=>c.format),...mine.map(a=>a.format)].filter(Boolean));$('fmts').replaceChildren();for(const f of ['一页纸','提问帖','观点帖','新闻快评','长文','视频','引用帖'])$('fmts').append(el('span','chip'+(used.has(f)?' ok':''),(used.has(f)?'✓ ':'')+T(f)));
+    const box=$('packs');box.replaceChildren();const packs=d.packs.filter(c=>c.type==='素材包'&&passFilter(c)).sort((a,b)=>(b.created||'').localeCompare(a.created||''));if(!packs.length)box.append(el('div','empty',T(count>=4?'今天已经够了，补血暂停。':'发帖不到 4 条时，Scout 在 08:00–20:00 每 2 小时推一批素材包。')));
+    for(const c of packs){const p=el('div','pack item-card');p.dataset.card=c.id;p.append(el('div','meta',T(c.format||'素材包')),el('div','item-title clamp',X(titleOf(c))),el('div','item-preview clamp',X(descOf(c))));clickable(p,()=>selectCard(c,'pack'));box.append(p)}
+    $('quotaTicks').classList.toggle('complete',d._count>=4);$('quotaTicks').replaceChildren();for(let i=0;i<16;i++)$('quotaTicks').append(el('i','t-bar'+(i<Math.min(count,4)*4?' on':'')));$('quotaCount').textContent=`${fmt(d._count)}/4`;
+  }
+  function renderResearch(d){const box=$('research');box.replaceChildren();if(!d._research.length)box.append(el('div','empty',T('还没有调研单。')));for(const g of d._research){const c=g.req||g.del,deliver=g.del||g.req,done=latestAction(d.researchDone,c.id);const row=el('div','rs');row.dataset.card=deliver.id;const name=el('span',done?'muted':'',X(g.key.replace(/^\d{8}_/,'')));if(done)name.style.textDecoration='line-through';row.append(name);const right=el('span','rs-r');right.append(el('span','chip',T(ownerName[deliver.owner]||deliver.owner||'待分派')));if(!done){const b=el('button','btn',T('发了'));b.onclick=async()=>{b.disabled=true;try{await writeAction(c.id,'已发布',{file:c.file});await refresh()}catch(e){toast(T('写入失败：')+e.message);b.disabled=false}};right.append(b)}right.append(el('span','chip'+(deliver.status==='已备好'?' ok':''),T(done?'已发布':g.del?(g.del.status==='新'?'调研中':g.del.status||'调研中'):'待接单')));row.append(right);clickable(row,()=>selectCard(deliver,'research',g.key));box.append(row)}}
+  function renderComments(d,chase,work=false){
+    const box=$(work?'workChaseComments':chase?'chaseComments':'comments');box.replaceChildren();const labels=chase?['已评','跳过']:['已回','跳过'];
+    const targets=buildTargets(d);const cards=d.comments.filter(c=>c.type===(chase?'可追评论':'待回评论')&&passFilter(c)&&!isHandled(c,d,labels)).sort((a,b)=>(chase?Number(commentTarget(b,targets).inList)-Number(commentTarget(a,targets).inList):0)||(b.postedAt||b.created||'').localeCompare(a.postedAt||a.created||''));
+    $(work?'workChaseCount':chase?'chaseCommentCount':'cmtMeta').textContent=String(chase?cards.filter(c=>commentTarget(c,targets).qualified).length:cards.length);
+    const recent=chase?cards.filter(c=>commentTarget(c,targets).qualified):cards.filter(c=>{const age=elapsedMinutes(c.postedAt||c.created,d);return age!=null&&age>=0&&age<=48*60}).slice(0,10);
+    const shown=new Set(recent),rest=cards.filter(c=>!shown.has(c));
+    if(!recent.length)box.append(el('div','empty',T(chase?(cards.length?'暂无够格的可追评论':'Scout 还没写入可追评论'):'没有待回的评论。Scout 巡检后会把漏回的写到 comments/。')));
+    const appendComment=(c,parent)=>{const row=el('div',chase?'reply-row':'cmt');if(chase&&!motion.reduced&&motion.freshIds.has(c.id)){row.classList.add('fresh-highlight');row.addEventListener('animationend',()=>row.classList.remove('fresh-highlight'),{once:true});}const meta=el('div','reply-top');meta.append(el('span','handle',demo?'@reader':c.author||'—'));if(chase){const info=commentTarget(c,targets);meta.append(el('span','muted',`${T('粉丝')} ${kfmt(num(c.followers))}`),el('span','chip',T(info.source)+(info.ratio==null?'':` · ×${info.ratio.toFixed(1)}`)))}meta.append(el('span','muted',relativeTime(c.postedAt||c.created,d)));row.append(meta);
+      if(chase){row.append(el('div','muted',`${T('扫描时回复')} ${fmt(num(c.repliesAtScan))}`),el('div','text',X(hookField(c.body,'原帖要点')||'—')),el('div','r-ai',X(hookField(c.body,'切入角度')||'—')));const red=hookField(c.body,'别碰');if(red)row.append(el('div','muted',T('别碰')+' · '+X(red)))}else{row.append(el('div','clamp',X(demo?c.body.replace(/@[A-Za-z0-9_]+/g,'@reader'):c.body)));clickable(row,()=>selectCard(c,'comment'));}
+      const foot=el('div','r-foot');const a=openLink(c.link,chase?'去抢评 ↗':'去回复 ↗');if(a){a.className='btn primary';foot.append(a)}foot.append(actButtons(c,d.actions,chase?[['已评',!a],['跳过',false]]:[['已回',!a],['跳过',false]]));if(chase&&commentTarget(c,targets).handle)foot.append(targetActionButton(commentTarget(c,targets).handle,'移出名单'));row.append(foot);parent.append(row)};
+    recent.forEach(c=>appendComment(c,box));
+    if(rest.length){const more=el('details','accordion');more.append(el('summary',null,chase?`${T('名单外')} ${rest.length} ${T('条')}${lang==='en'||demo?'(':'（'}${T('不够格，默认不推')}${lang==='en'||demo?')':'）'}`:`${T('还有')} ${rest.length} ${T('条评论')}`));rest.forEach(c=>appendComment(c,more));box.append(more)}
+  }
+  function elapsedMinutes(s,d){if(!s)return null;let ms;if(/PT$/.test(s)||/^\d{4}-\d\d-\d\d \d\d:/.test(s)){const stamp=s.slice(0,16);const days=Math.round((Date.parse(d.today)-Date.parse(stamp.slice(0,10)))/864e5);const [h,m]=stamp.slice(11).split(':').map(Number);const now=ptParts(d.now);ms=(days*1440+(+now.hour)*60+(+now.minute)-h*60-m)*60000}else ms=d.now-new Date(s);return Number.isFinite(ms)?ms/60000:null}
+  function relativeTime(s,d){const age=elapsedMinutes(s,d);if(age==null)return '—';const mins=Math.max(0,Math.round(age));return mins<60?`${mins} ${T('分钟前')}`:mins<1440?`${Math.floor(mins/60)} ${T('小时前')}`:`${Math.floor(mins/1440)} ${T('天前')}`}
+  function renderHealth(d){renderFollowerNotice(d);const h=$('health');h.replaceChildren();for(const [key,name,lim]of[['script','Script',60],['scout','Scout 快讯',120],['researcher','Researcher 快讯',180],['editor','Editor',1500],['auditor','Auditor',240]]){const ms=d.health[key],min=ms?Math.max(0,Math.round((d.now-ms)/60000)):null;const s=el('span');s.append(el('i','dot '+(min==null?'bad':min<=lim?'ok':'warn')),T(name)+' '+(min==null?T('今天还没写'):min<60?`${min}m`:`${Math.floor(min/60)}h`));h.append(s)}const qa=d.qa.filter(c=>c.type==='质检'&&c.status!=='已修');if(qa.length){const q=el('span','chip app',`${T('质检问题')} ${qa.length}`);h.append(q);}
+    if(d._feedErr&&!demo){const s=el('span','read-error',T('Scout 快讯报错：')+String(d._feedErr.body||'').trim().slice(0,40));s.title=d._feedErr.created||'';h.append(s)}if(d.health.scriptLog&&/报错/.test(d.health.scriptLog)){const s=el('span','read-error',T('抓取日志：')+X(d.health.scriptLog.slice(17)));s.title=demo?'Fetch error':d.health.scriptLog;h.append(s)}
+    if(d.benchmarkText==null)h.append(el('span','read-error',T('对标名单读取失败，暂按空名单处理')));
+    if(d.readErrors.length){const s=el('span','read-error');s.title=demo?'File read errors':d.readErrors.join('\n');s.append(el('i','dot bad'),d.readErrors.length===1?T('读取失败：')+(demo?'File access error':d.readErrors[0]):`${d.readErrors.length} ${T('个文件读取失败')}`);h.append(s)}
+    const ag=$('agents');ag.replaceChildren();for(const [key,name,ini,lim]of[['script','Script','S',60],['scout','Scout','S',120],['researcher','Researcher','R',180],['editor','Editor','E',1500],['auditor','Auditor','A',240]]){const ms=d.health[key],mins=ms?Math.max(0,Math.round((d.now-ms)/60000)):null;const chip=el('span','bot-chip'+(mins==null||mins>lim?' warn':''));chip.dataset.botIndex=String(['script','scout','researcher','editor','auditor'].indexOf(key));chip.append(el('span','av',ini),T(name),el('span','muted',mins==null?'—':mins<60?`${mins}m`:`${Math.floor(mins/60)}h`));if(ms)chip.title=ptStamp(new Date(ms))+' PT';ag.append(chip)}}
+  function kpiV5(label,value,foot,right,values=[],hero=false,diagnostic=false){const box=el('div','kpi'+(hero?' hero-black':diagnostic?' grow':''));box.append(el('div','kpi-title',T(label)));const mid=el('div','kpi-mid');mid.append(el('span','kpi-val',value));const finite=values.filter(v=>v!=null&&Number.isFinite(v)).slice(-7);if(finite.length){const ticks=el('span','ticks'),max=Math.max(1,...finite);for(const v of finite){const i=el('i');i.style.height=(2+Math.max(0,v)/max*20)+'px';ticks.append(i)}mid.append(ticks)}box.append(mid);const bottom=el('div','kpi-foot');bottom.append(el('span',null,foot),el('span',hero&&right.startsWith('↑')?'positive':'',right));box.append(bottom);return box}
+  function validHooks(d){const map=new Map();for(const c of d.hooks.filter(passFilter)){const ratio=num(c.ratio)??M.ratio(num(c.views),num(c.followers));if((c.type==='低粉爆款'||c.type==='对标爆款')&&ratio>=20&&(c.type!=='低粉爆款'||num(c.views)>=10000)){const key=c.link?normUrl(c.link):c.id;if(!map.has(key)||(c.created||'')>(map.get(key).created||''))map.set(key,c)}}return [...map.values()]}
+  let motionRealRefresh=false;
+  function renderOverviewSafe(d){
+    $('overviewError')?.remove();
+    try { renderOverview(d);for(const child of $('overview').children)child.hidden=false; }
+    catch(e) { for(const child of $('overview').children)child.hidden=true;const msg=el('div','empty',T('总览渲染失败：')+(demo?'Overview render error':e.message));msg.id='overviewError';$('overview').append(msg); }
+  }
+  function renderOverview(d){const appOnly=!demo&&filter==='app';const data=M.calculate(appOnly?null:d.backend,appOnly?[]:d.metrics,d.today);d._metrics=data;const k=data.kpis,ks=$('kpis');ks.replaceChildren();
+    const coverage=`${data.coverage}/7 ${T('天有数')}`,end=k.followerDate?`${T('截至')} ${k.followerDate.slice(5)}`:T('等待 Scout 粉丝快照');
+    ks.append(kpiV5('总粉丝',fmt(k.followers),k.net==null?'—':`${k.net>=0?'+':''}${fmt(k.net)} / ${k.netDays}D`,k.netStart?k.netStart.slice(5)+' → '+k.followerDate.slice(5):end,data.followerRows.map(r=>r.followers)),
+      kpiV5('7 天曝光',kfmt(k.impressions),T('原创占比')+' '+pct(k.originalShare),coverage,data.recent.map(r=>r.impressions)),
+      kpiV5('单帖中位数',fmt(k.median,Number.isInteger(k.median)?0:1),T('最高一条')+' '+kfmt(k.top),`${data.recentPosts.length} ${T('篇')}`,data.recentPosts.map(p=>p.impressions)),
+      kpiV5('7 天收藏',fmt(k.saves),T('收藏率')+' '+pct(k.saveRate),T('原创帖'),data.recentPosts.map(p=>p.bookmarks)),el('div','kpi-sep'),
+      kpiV5('粉 / 万浏览',fmt(k.per10k,1),T('上月')+' '+fmt(k.previousPer10k,1),k.monthRatio==null?T('帖子口径'):(k.monthRatio<1?'↓':k.monthRatio>1?'↑':'')+mult(k.monthRatio),data.recent.map(r=>M.ratio(r.follows,r.impressions)==null?null:M.ratio(r.follows,r.impressions)*10000),true),
+      kpiV5('藏 / 赞比',mult(k.saveLike),T('黄金线 ≥ 1.0×'),k.saveLike==null?'—':T(k.saveLike>=1?'达标':'未达标'),data.recentPosts.map(p=>M.ratio(p.bookmarks,p.likes)),false,true),
+      kpiV5('20× 破圈率',pct(k.breakoutRate),T('近 14 天'),k.breakoutRate==null?'— / '+k.breakoutTotal:`${k.breakout} / ${k.breakoutTotal} ${T('篇')}`,data.quadrants.rows.map(p=>p.mult),false,true),
+      kpiV5('主页转粉率',pct(k.profileRate),T('帖子口径'),coverage,data.recent.map(r=>M.ratio(r.follows,r.profileVisits)),false,true));
+    motion.numbers(ks,fmt,view==='overview');ks.children[4].setAttribute('aria-hidden','true');ks.children[0].title=k.netStart?`${k.netStart} → ${k.followerDate}`:T('等待 Scout 粉丝快照');ks.children[7].title=`${data.quadrants.rows.filter(p=>p.fallback).length} ${T('篇用最新粉丝快照')}`;
+    document.querySelectorAll('[data-chart]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chart===chartTab)));
+    renderChart(data,appOnly);
+    const hot=$('hotList');hot.replaceChildren();const eligible=d._items.filter(c=>!isHandled(c,d,['不追','不做'])).sort((a,b)=>Number(isChase(b,d))-Number(isChase(a,d))||d._eff(b).localeCompare(d._eff(a)));
+    $('hotCount').textContent=T('可追')+' '+eligible.filter(c=>isChase(c,d)).length;if(!eligible.length)hot.append(el('div','empty',T('最近 24 小时还没有快讯。')));
+    const track=el('div','hot-track');const mk=(c,clone)=>{const row=el('button','hot-row');if(clone){row.tabIndex=-1;row.setAttribute('aria-hidden','true')}const top=el('div','hot-top'),tags=el('div','meta');tags.append(el('span','chip'+(isChase(c,d)?' hot':''),T(isChase(c,d)?'可追':'观察')),el('span','muted',T(ownerName[c.owner]||c.owner||'—')));top.append(tags,el('span','time',hm(d._eff(c),d)));row.append(top,el('div','hot-title clamp',X(titleOf(c))));row.onclick=()=>{feedFilter='all';selectCard(c,'feed')};return row};const list=eligible.slice(0,20);for(const c of list)track.append(mk(c,false));if(demo&&!motion.reduced&&list.length>5){for(const c of list)track.append(mk(c,true));track.classList.add('run');track.style.setProperty('--dur',Math.max(30,list.length*6)+'s')}if(list.length)hot.append(track)
+    const pp=$('pipe');pp.replaceChildren();const hooks=validHooks(d),chase=d._items.filter(c=>isChase(c,d)&&!isHandled(c,d,['不追','不做']));
+    const activeResearch=d._research.filter(g=>!latestAction(d.researchDone,(g.req||g.del).id));
+    const waiting=activeResearch.filter(g=>!g.del).length,ready=activeResearch.filter(g=>g.del?.status==='已备好').length,working=activeResearch.length-waiting-ready;
+    const researchStatus=[waiting?'待接':null,working?'调研中':null,ready?'已备好':null].filter(Boolean).map(T).join(' / ');
+    const researchCounts=`${T('待接')} ${waiting} / ${T('调研中')} ${working} / ${T('已备好')} ${ready}`;
+    const todayPosts=d.posts.filter(p=>p.type==='发帖'&&(p.date||p.created||'').startsWith(d.today)),manualPosts=d.actions.filter(a=>a.action==='已发'&&(a.created||'').startsWith(d.today));
+    const postCards=[...todayPosts,...manualPosts];
+    const folders=[
+      {name:'快讯入库',n:d._items.length,target:'feedPanel',mode:'all',status:'收集中',cards:d._items,period:'24H'},
+      {name:'可追热点',n:chase.length,target:'feedPanel',mode:'chase',status:'高优 · 可追',cards:chase,period:'24H',tone:' hot'},
+      {name:'今日拍板',n:d._decs.length,target:'decisionPanel',status:'待拍板',cards:d._decs,period:T('今天')},
+      {name:'调研单',n:activeResearch.length,target:'researchPanel',status:researchStatus,cards:activeResearch.map(g=>g.del||g.req),counts:researchCounts,period:T('调研'),tone:ready?' ok':''},
+      {name:'已发内容',n:d._count,target:'postPanel',status:'今日已发',cards:postCards,period:T('今天'),tone:' ok'},
+      {name:'爆款钩子',n:hooks.length,target:'hookLibrary',status:'低粉 / 对标',cards:hooks,period:'7D',tone:' hot'}
+    ];
+    folders.forEach((f,i)=>{const has=f.n>0,n=i===4?`${fmt(f.n)}/4`:fmt(f.n),row=el('button','f-card'+(i===2&&has?' focus-card':'')),top=el('div','f-top');row.dataset.folderIndex=String(i);row.dataset.writerIndex=String(Math.max(0,['script','scout','researcher','editor','auditor'].indexOf(cardOwner(f.cards[0]||{}))));top.append(el('span','f-id',`▱ PIPE-0${i+1}`),el('span','chip'+(has?(f.tone||''):''),has?T(f.status):'—'));
+      const foot=el('div','f-foot'),avatars=el('span','middle-avatars');const owners=[...new Set(f.cards.map(cardOwner).filter(Boolean))];for(const owner of owners){const av=el('span','av',ownerInitial(owner));av.title=T(ownerName[owner]||owner);avatars.append(av)}if(!owners.length)avatars.append(el('span','av','—'));
+      foot.append(avatars,el('span',null,f.counts||(has?`${n} · ${f.period}`:'—')));row.append(top,el('div','f-title',T(f.name)+' · '+n),el('div','f-sub',f.cards[0]?X(titleOf(f.cards[0])):'—'),foot);row.onclick=()=>goWork(f.target,f.mode);pp.append(row)});motion.pipeline(folders,motionRealRefresh);renderComments(d,true);
+  }
+  function cardOwner(c){const raw=c.owner||c.by||String(c.file||'').match(/_(scout|researcher|editor|Editor|auditor|script|you)\.(?:md|json)$/i)?.[1]||'';return ({'Editor':'editor','editor-app':'editor','Script':'script'})[raw.toLowerCase()]||raw.toLowerCase()}
+  function ownerInitial(owner){return ({scout:'S',researcher:'R',editor:'E',auditor:'A',script:'S',you:'Y'})[owner]||owner[0]?.toUpperCase()||'—'}
+
+  function svgEl(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n}
+  function legend(box,text,color){const s=el('span');const i=el('i');i.style.background=color;s.append(i,T(text));box.append(s)}
+  function renderChart(data,appOnly){const box=$('chart'),changed=motion.chartTab!==chartTab,old=changed&&!motion.reduced?box.querySelector('svg')?.cloneNode(true):null;motion.chartTab=chartTab;box.replaceChildren();box.classList.toggle('motion-enter',changed&&!motion.reduced);if(old){old.classList.add('chart-ghost');old.setAttribute('aria-hidden','true');old.removeAttribute('role');old.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));old.addEventListener('animationend',()=>old.remove(),{once:true});box.append(old);}$('chartHero').replaceChildren();$('chartLegend').replaceChildren();$('chartCallouts').replaceChildren();const m=data.matrix,q=data.quadrants,k=data.kpis;
+    $('chartTitle').textContent=T(chartTab==='matrix'?'内容增长归因矩阵':'单帖质量四象限');$('chartMeta').textContent=chartTab==='matrix'?`${M.shiftDay(data.today,-15).slice(5)} → ${data.today.slice(5)}`:T('近 14 天')+' · '+q.total+' '+T('篇');
+    if(appOnly){box.append(el('div','empty',T('Product 的账号数据还没接入。先接 X，Product 下一步再加。')));$('chartNote').textContent='';return}
+    const hero=$('chartHero'),leg=$('chartLegend');hero.append(el('span','chart-big',chartTab==='matrix'?`${k.follows==null?'—':'+'+fmt(k.follows)} ${T('关注')}`:q.total?`${q.q1} / ${q.total} ${T('篇')}`:'—'));hero.append(el('span','muted',T(chartTab==='matrix'?'近 7 天':'近 14 天')));hero.append(el('span','chip hot',chartTab==='matrix'?`${fmt(k.per10k,1)} ${T('粉 / 万浏览')} · ${T('帖子口径')}`:`${T('命中 Q1')} · ${pct(M.ratio(q.q1,q.total))}`));
+    if(chartTab==='matrix'){legend(leg,'每日曝光 · 灰阶','#C7CAD1');legend(leg,'帖子带来的关注 · 黑灰','#18191D');legend(leg,'高转化峰值','#E0B0C4');$('chartNote').textContent=T('开方刻度')+' · '+T('灰段与黑段分别以最大曝光、最大关注开方缩放到 15 格；黑底灰顶，同列覆盖；关注为帖子口径。')+` ${T('黑段满格')} ${fmt(m.maxFollows)} ${T('关注')} · ${T('峰值曝光门槛')} ≥ ${fmt(m.minExposure)} · ${data.coverage}/7 ${T('天有数')}`;
+      if(!m.rows.length){box.append(el('div','empty',T('等待Editor写入 X 后台数据')));return}drawMatrix(box,data);
+    }else{legend(leg,'Q1 破圈高藏','#D8A6BC');legend(leg,'Q2 高藏待放大','#454851');legend(leg,'Q3 / Q4','#C7CAD1');$('chartNote').textContent=T('横轴为曝光 ÷ 发帖日粉丝数（对数）；纵轴为收藏 ÷ 点赞；气泡面积随帖子带来的关注增长（帖子口径）。')+` ${T('无法绘制')} ${q.excluded} · ${T('使用最新粉丝快照')} ${q.rows.filter(p=>p.fallback).length} · ${T('点击气泡查看并打开原帖')}`;
+      if(!q.plotted.length){box.append(el('div','empty',T('帖子或粉丝快照不足，暂不能绘制四象限')));return}drawQuadrants(box,data);
+    }
+  }
+  function chartTooltip(box,anchor,text,link){
+    let tip=box.querySelector('.chart-tooltip');
+    if(!tip){tip=el('div','chart-tooltip');tip.hidden=true;box.append(tip);tip.onmouseleave=()=>tip.hidden=true;tip.onfocusout=e=>{if(!tip.contains(e.relatedTarget))tip.hidden=true};box.onmouseleave=e=>{if(!tip.contains(e.relatedTarget))tip.hidden=true};box.onkeydown=e=>{if(e.key==='Escape')tip.hidden=true};}
+    const show=()=>{tip.replaceChildren(el('div','text',text));const a=openLink(link,'看原帖 ↗');if(a)tip.append(a);tip.hidden=false;tip._anchor=anchor;
+      const r=anchor.getBoundingClientRect(),gap=12,vw=document.documentElement.clientWidth||window.innerWidth,vh=window.innerHeight;
+      tip.style.width=Math.min(330,vw-24)+'px';tip.style.maxHeight=(vh-24)+'px';const t=tip.getBoundingClientRect();let left,top;
+      if(r.right+gap+t.width<=vw-12){left=r.right+gap;top=Math.max(12,Math.min(r.top,vh-t.height-12))}
+      else if(r.left-gap-t.width>=12){left=r.left-gap-t.width;top=Math.max(12,Math.min(r.top,vh-t.height-12))}
+      else{left=Math.max(12,Math.min(r.left,vw-t.width-12));const above=r.top-gap-12,below=vh-r.bottom-gap-12;if(above>=below){tip.style.maxHeight=Math.max(0,above)+'px';top=Math.max(12,r.top-gap-Math.min(t.height,above))}else{tip.style.maxHeight=Math.max(0,below)+'px';top=r.bottom+gap}}
+      tip.style.left=left+'px';tip.style.top=top+'px';
+    };
+    const hide=e=>{if(tip._anchor===anchor&&!tip.contains(e.relatedTarget))tip.hidden=true};
+    anchor.addEventListener('mouseenter',show);anchor.addEventListener('mouseleave',hide);anchor.addEventListener('focus',show);anchor.addEventListener('blur',hide);anchor.addEventListener('click',e=>{e.stopPropagation();show()});anchor.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}if(e.key==='Escape')tip.hidden=true});anchor.setAttribute('tabindex','0');anchor.setAttribute('role','button');anchor.setAttribute('aria-label',text);
+  }
+  window.addEventListener('resize',()=>{const tip=$('chart').querySelector('.chart-tooltip');if(tip)tip.hidden=true});
+  document.addEventListener('scroll',()=>{const tip=$('chart').querySelector('.chart-tooltip');if(tip)tip.hidden=true},true);
+  function dayCaption(r){return `${r.date} · ${T('曝光')} ${fmt(r.impressions)} · ${T('关注')} ${fmt(r.follows)} · ${fmt(r.rate,2)} ${T('粉 / 万浏览')} · ${T('帖子口径')}\n${X(r.mainPost?.firstLine||'—')}`}
+  function drawMatrix(box,data){const m=data.matrix,W=920,H=218,L=48,R=16,base=190,rows=15,step=11,cellH=8.4,start=m.rows[0].date,columns=Math.min(16,Math.round((Date.parse(data.today)-Date.parse(start))/864e5)+1),pitch=(W-L-R)/columns;const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':T('内容增长归因矩阵')});box.append(svg);
+    for(const r of [0,5,10,15]){const y=base-r*step;svg.append(svgEl('text',{x:L-8,y:y+3,'text-anchor':'end',fill:'#8E929B','font-size':10},kfmt(m.maxImpressions*(r/15)**2)))}
+    svg.append(svgEl('text',{x:L,y:12,fill:'#8E929B','font-size':10},T('开方刻度')));
+    const byDate=new Map(m.rows.map(r=>[r.date,r]));for(let idx=0;idx<columns;idx++){const date=M.shiftDay(start,idx),day=byDate.get(date),cx=L+(idx+.5)*pitch;const g=svgEl('g',{});svg.append(g);
+      if(day){for(let r=0;r<rows;r++){for(let s=0;s<3;s++){const follow=day.followCells!=null&&r<day.followCells,n=follow?day.followCells:day.exposureCells;let fill='#F2F2EF';if(n!=null&&r<n){const t=r/Math.max(1,n);fill=follow?(day.peak?(t<.42?'#18191D':t<.62?'#4E4A4F':t<.8?'#D8A6BC':'#E6C1D1'):(t<.52?'#18191D':t<.8?'#454851':'#70747F')):(day.peak?'#F3DFE8':t<.34?'#A4A8B1':t<.68?'#C7CAD1':'#E0E1E6')}g.append(svgEl('rect',{x:cx-18+s*12.5,y:base-(r+1)*step,width:10,height:cellH,rx:2,fill,class:'px-cell',style:`--delay:${(idx+r)*42}ms`}))}}
+        const hit=svgEl('rect',{x:cx-pitch/2+2,y:18,width:pitch-4,height:base-18,fill:'transparent'});g.append(hit);chartTooltip(box,g,dayCaption(day),day.mainPost?.link);
+      }else{svg.append(svgEl('text',{x:cx,y:base-8,'text-anchor':'middle',fill:'#C7CAD1','font-size':10},'—'))}
+      if(idx%2===0||idx===columns-1||day?.peak)svg.append(svgEl('text',{x:cx,y:209,'text-anchor':'middle',fill:day?.peak?'#151619':'#8E929B','font-size':10,'font-weight':day?.peak?800:500},date.slice(5)));
+    }
+    for(const flag of ['warning','peak']){const r=m.rows.find(r=>r[flag]);if(!r)continue;const card=el('div','callout'+(flag==='peak'?' peak':''));card.append(el('strong',null,`${r.date.slice(5)} · ${T(flag==='peak'?'高转化峰值':'高曝光低转粉预警')}`),el('div',null,`${kfmt(r.impressions)} ${T('曝光')} · +${fmt(r.follows)} ${T('关注')} · ${fmt(r.rate,2)} / 10K`),el('div','clamp',X(r.mainPost?.firstLine||'—')));card.title=dayCaption(r);$('chartCallouts').append(card)}
+  }
+  function drawQuadrants(box,data){const ps=data.quadrants.plotted,L=54,R=900,Tp=16,B=188;const xMin=Math.min(-.3,...ps.map(p=>p.logX))-.15,xMax=Math.max(Math.log10(150),...ps.map(p=>p.logX))+.15;const yMax=Math.max(2,...ps.map(p=>p.saveLike))*1.1;const x=v=>L+(Math.log10(v)-xMin)/(xMax-xMin)*(R-L),y=v=>B-v/yMax*(B-Tp);const svg=svgEl('svg',{viewBox:'0 0 920 218',role:'img','aria-label':T('单帖质量四象限')});box.append(svg);const x20=x(20),y1=y(1);
+    svg.append(svgEl('rect',{x:L,y:Tp,width:R-L,height:B-Tp,rx:8,fill:'#fff',stroke:'#ECECE8'}),svgEl('rect',{x:x20,y:Tp,width:R-x20,height:y1-Tp,rx:6,fill:'#FCF5F8'}),svgEl('rect',{x:x20,y:y1,width:R-x20,height:B-y1,fill:'#F8F8F6'}));
+    for(const v of [1,5,20,50,150]){const at=x(v);if(at<L||at>R)continue;svg.append(svgEl('line',{x1:at,x2:at,y1:Tp,y2:B,stroke:v===20?'#A4A8B1':'#F1F1EE','stroke-dasharray':v===20?'4 3':'none'}),svgEl('text',{x:at,y:208,'text-anchor':'middle',fill:v===20?'#151619':'#8E929B','font-size':10},v+'×'))}
+    for(const v of [0,.5,1,1.5,2]){const yy=y(v);svg.append(svgEl('line',{x1:L,x2:R,y1:yy,y2:yy,stroke:v===1?'#A4A8B1':'#F1F1EE','stroke-dasharray':v===1?'4 3':'none'}),svgEl('text',{x:L-8,y:yy+3,'text-anchor':'end',fill:'#8E929B','font-size':10},fmt(v,1)+'×'))}
+    for(const [tx,ty,anchor,txt,color]of[[L+10,Tp+15,'start','Q2 · 高藏待放大','#646973'],[R-10,Tp+15,'end','Q1 · 破圈高藏','#9B6179'],[L+10,B-8,'start','Q3 · 日常互动','#8E929B'],[R-10,B-8,'end','Q4 · 破圈低藏','#8E929B']])svg.append(svgEl('text',{x:tx,y:ty,'text-anchor':anchor,fill:color,'font-size':10,'font-weight':600},T(txt)));
+    const rootMax=Math.max(1,...ps.map(p=>p.radius||0));for(const p of ps.slice().sort((a,b)=>(b.follows||0)-(a.follows||0))){const cx=x(p.mult),cy=y(p.saveLike),r=p.radius==null?4:3+p.radius/rootMax*11,g=svgEl('g',{class:'quad-node',style:`--delay:${(['Q1','Q2','Q3','Q4'].indexOf(p.q)*200+ps.indexOf(p)%4*45)}ms`});if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:r+4,class:'q1-pulse-ring'}));if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:r+4,fill:'#F3DFE8',opacity:.75}));const fill=p.q==='Q1'?'#D8A6BC':p.q==='Q2'?(p.saveLike>1.4?'#18191D':p.saveLike>1.2?'#454851':'#70747F'):p.q==='Q4'?'#70747F':p.saveLike>.6?'#A4A8B1':'#C7CAD1';g.append(svgEl('circle',{cx,cy,r,fill:p.follows==null?'#fff':fill,stroke:p.q==='Q4'?'#18191D':p.follows==null?'#70747F':'white','stroke-width':1.8}));if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:2.4,fill:'#18191D'}));g.append(svgEl('circle',{cx,cy,r:Math.max(r,9),fill:'transparent'}));const text=`${p.date} · ${X(p.firstLine||'—')}\n${T('曝光')} ${fmt(p.impressions)} · ${T('点赞')} ${fmt(p.likes)} · ${T('书签')} ${fmt(p.bookmarks)} · ${T('回复')} ${fmt(p.replies)} · ${T('转帖')} ${fmt(p.reposts)} · ${T('分享')} ${fmt(p.shares)} · ${T('主页访问')} ${fmt(p.profileVisits)} · ${T('关注')} ${fmt(p.follows)} · ${T('帖子口径')}\n${mult(p.mult)} / ${mult(p.saveLike)} · ${T('发帖日粉丝')} ${fmt(p.followers)} (${p.snapshotDate})${p.fallback?' · '+T('使用最新粉丝快照'):''}`;chartTooltip(box,g,text,p.link);svg.append(g)}
+  }
+  function findSelected(d){if(!selected)return null;const pools={feed:d._items,decision:d.decisions.filter(passFilter),research:d.research.filter(passFilter),pack:d.packs.filter(passFilter),comment:d.comments.filter(passFilter)};return(pools[selected.kind]||[]).find(c=>c.id===selected.id)||null}
+  function extractSections(body){const clean=String(body||'').replace(/\*\*/g,'');const lines=clean.split('\n');let mode='facts',facts=[],red=[],angles=[],logs=[];for(const l of lines){if(/^\s*(?:#{1,6}\s*)?(?:红线|核对红线|别碰|核查红线|限制要写清|风险|注意事项|发帖前)/.test(l))mode='red';else if(/^\s*(?:#{1,6}\s*)?(?:推荐切入角度|切入角度|角度|建议角度)/.test(l))mode='angles';else if(/^\s*(?:#{1,6}\s*)?(?:去重|排查|日志|script-\d)/.test(l))mode='logs';else if(/^\s*(?:#{1,6}\s*)?(?:发生了什么|核心事实|原帖要点|为什么现在|建议格式)/.test(l))mode='facts';({facts,red,angles,logs}[mode]).push(l)}return{facts:facts.join('\n').trim(),red:red.join('\n').trim(),angles:angles.join('\n').trim(),logs:logs.join('\n').trim()}}
+  function actionButton(c,label,action,extra={},primary=false){const b=el('button','btn'+(primary?' primary':''),T(label));const transfer=action==='调研',sent=()=>researchTransfers.has(c.id)||lastData?.actions.some(a=>a.target===c.id&&a.action==='调研');if(transfer&&sent()){b.textContent=T('已转');b.disabled=true}b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await writeAction(c.id,action,extra);if(transfer)b.textContent=T('已转');toast(T('已记下'));await refresh()}catch(e){toast(T('写入失败：')+e.message);b.disabled=false}};return b}
+  function renderDetail(d){const scroll=$('detailScroll'),oldTop=scroll.scrollTop;const box=$('detail');box.replaceChildren();const foot=$('detailActions');foot.replaceChildren();document.querySelectorAll('[data-detail]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.detail===detailTab)));box.hidden=detailTab!=='current';$('hookLibrary').hidden=detailTab!=='hooks';foot.hidden=detailTab==='hooks';if(detailTab==='hooks')return;
+    let c=findSelected(d);if(!c&&!selected){c=d._items.find(c=>isChase(c,d))||d._items[0]||d._decs[0];if(c)selected={id:c.id,kind:d._items.includes(c)?'feed':'decision'}}if(!c){box.append(el('div','empty',T('点击左侧或中间卡片，查看完整内容')));return}
+    const head=el('div','detail-header'),meta=el('div','meta');meta.append(lineChip(c),el('span','chip'+(isChase(c,d)?' hot':''),T(isChase(c,d)?'可追':c.type||'—')),el('span','time',`${T(ownerName[c.owner]||c.owner||'—')} · ${(c.created||'').slice(0,16)}`));head.append(meta,el('h2','detail-h1',X(titleOf(c))),srcLinks(c));if(c.link){const a=openLink(c.link,'看原帖 ↗');if(a)head.append(a)}box.append(head);
+const hooks=pickHooks(c,{...d,validHooks:validHooks(d)});const strip=el('section','hook-strip');strip.append(el('div','box-k',T('钩子参考')));strip.append(el('div','muted',T('按套路挑，不是按这条内容算出来的')));if(!hooks.length)strip.append(el('div','muted',T('本周还没有钩子候选')));for(const hk of hooks.slice(0,2)){const quote=hookField(hk.body,'钩子')||titleOf(hk),row=el('div','ang-h');row.append(el('span',null,X(quote)));const cp=el('button','btn',T('复制'));cp.onclick=async()=>{try{await navigator.clipboard.writeText(X(quote));toast(T('已复制'))}catch{toast(T('复制失败'))}};row.append(cp);strip.append(row,el('div','muted',`${X(ContentHubV7.pattern(hk))} · ${T('浏览')} ${kfmt(num(hk.views))} · ${Math.round(num(hk.ratio)??M.ratio(num(hk.views),num(hk.followers)))}×`))}box.append(strip);
+    const note=d._notes[c.id];if(note)c._note=note;const parts=extractSections(c.body),noteParts=note?extractSections(note.body.replace(/^可追[:：]\s*\S+\s*/,'')):null;
+    const grid=el('div','sec-grid');for(const [title,text,cls]of[['核心事实与数字',parts.facts,''],['核对红线',parts.red||noteParts?.red||hookField(c.body,'别碰'),' redline']]){const info=el('section','info-box'+cls);info.append(el('div','box-k',T(title)),el('div','box-txt text',X(text||'—')));grid.append(info)}box.append(grid);
+    const angTitle=el('div','box-k',T('推荐切入角度'));box.append(angTitle);const ab=angleBox(c,d);if(ab)box.append(ab);else{const raw=parts.angles||noteParts?.angles;if(raw)box.append(el('div','angles',X(raw)));if(selected.kind==='feed'||selected.kind==='decision'){const chase=el('button','btn primary',T('追'));chase.disabled=genBusy.has(c.id);chase.onclick=async()=>{chase.disabled=true;try{await writeAction(c.id,'追');await genAngles(c)}catch(e){toast(T('写入失败：')+e.message);chase.disabled=false}};box.append(chase)}}
+    // Keep every source character available, with all diagnostic logs collapsed by default.
+    const raw=el('details','accordion');raw.append(el('summary',null,T('原始内容与核对日志')),el('div','text',X(c.body||'—')));if(note)raw.append(el('div','text',X(note.body)));box.append(raw);
+    if(selected.kind==='comment')foot.append(actButtons(c,d.actions,[['已回',true],['跳过',false]]));else{const action=latestAction(d.actions.filter(a=>['做','不做'].includes(a.action)),c.id);if(action)foot.append(el('span','done',T('已标记')+' · '+T(action.action)));else foot.append(actionButton(c,'做这条','做',{},true),actionButton(c,'不做·归档','不做'));foot.append(actionButton(c,'转给Editor深挖','调研',{owner:'editor',file:c.file||'',sources:'['+(c.sources||[]).join(', ')+']'}))}scroll.scrollTop=oldTop;
+  }
+  function targetActionButton(handle,action){const b=el('button','btn',T(action==='加入名单'?'恢复':action==='移出名单'?'移出名单':action));b.onclick=async()=>{b.disabled=true;try{await writeAction('target:@'+handle,action);toast(T('已记下'));await refresh();if($('targetManager').open){renderTargetLists(lastData);$('targetHandle').focus({preventScroll:true})}if(demo)flushTr()}catch(e){toast(T('写入失败：')+e.message);b.disabled=false}};return b}
+  function renderTargetLists(d){const box=$('targetManagerLists'),targets=buildTargets(d),scrollTop=box.scrollTop,dialog=$('targetManager'),dialogTop=dialog.scrollTop;box.replaceChildren();for(const [source,title]of [['对标','对标'],['关注你','关注你的大号'],['手动','手动加入'],['removed','已移出']]){const rows=source==='removed'?[...targets.removed].map(handle=>[handle,{}]):[...targets.set].filter(([,v])=>v.source===source);box.append(el('h3',null,T(title)+' · '+rows.length));for(const [handle,info]of rows){const row=el('div','reply-top');const ratio=targets.myFollowers>0&&info.followers!=null?info.followers/targets.myFollowers:null;row.append(el('span',null,`${demo?mask('@'+handle):'@'+handle} · ${T('粉丝')} ${kfmt(info.followers)} · ${ratio==null?'×—':'×'+ratio.toFixed(1)}`),targetActionButton(handle,source==='removed'?'加入名单':'移出名单'));box.append(row)}}box.scrollTop=scrollTop;dialog.scrollTop=dialogTop}
+  function targetManagerLabels(){$('targetManagerTitle').textContent=T('管理名单');$('targetManagerClose').textContent=T('关闭');$('targetHandleLabel').textContent=T('账号或 X 链接');$('targetAddButton').textContent=T('加入');}
+  function openTargetManager(){if(!lastData)return;const dialog=$('targetManager');targetManagerLabels();renderTargetLists(lastData);dialog.showModal();$('targetHandle').focus()}
+  $('targetListButton').onclick=openTargetManager;
+  $('workTargetListButton').onclick=openTargetManager;
+  $('targetManagerClose').onclick=()=>$('targetManager').close();
+  $('targetManager').onclick=e=>{if(e.target===$('targetManager')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
+  $('targetAddForm').onsubmit=async e=>{e.preventDefault();const h=normalizeHandle($('targetHandle').value);if(!h){toast(T('不是账号，请输入有效的账号或 X 链接'));return}const b=$('targetAddButton');b.disabled=true;try{await writeAction('target:@'+h,'加入名单');$('targetHandle').value='';toast(T('已记下'));await refresh();renderTargetLists(lastData);$('targetHandle').focus()}catch(err){toast(T('写入失败：')+err.message)}finally{b.disabled=false}};
+  function renderFollowerNotice(d){const box=$('newFollowerNotice');box.replaceChildren();const c=newFollowerNotice(d,elapsedMinutes(d.newFollowers?.created,d));box.hidden=!c||(!demo&&filter==='app')||view!=='overview';if(!c)return;box.append(el('span',null,`${T('新关注里有')} ${c.bigNew} ${T('个大号')}`));const chips=el('span','row'),targets=buildTargets(d);const chip=r=>{const ratio=targets.myFollowers>0&&r.followers!=null?r.followers/targets.myFollowers:null;const node=el(demo?'span':'a','chip',`${demo?mask('@'+r.handle):'@'+r.handle} · ${T('粉丝')} ${kfmt(r.followers)}${ratio==null?'':' · ×'+ratio.toFixed(1)}`);if(!demo){node.href='https://x.com/'+r.handle;node.target='_blank';node.rel='noopener'}return node};c.rows.slice(0,5).forEach(r=>chips.append(chip(r)));if(c.rows.length>5){const more=el('details');more.append(el('summary',null,'+'+(c.rows.length-5)));c.rows.slice(5).forEach(r=>more.append(chip(r)));chips.append(more)}box.append(chips);const seen=el('button','btn',T('知道了'));seen.onclick=async()=>{seen.disabled=true;try{await writeAction(c.id,'已看');toast(T('已记下'));await refresh()}catch(e){toast(T('写入失败：')+e.message);seen.disabled=false}};const manage=el('button','btn',T('管理名单'));manage.onclick=openTargetManager;box.append(seen,manage)}
+  function renderOpenRates(d,box){$('hookMeta').textContent='';const data=openRates(!demo&&filter==='app'?null:d.backend);if(!data.rows.length){const has=(d.backend?.posts||[]).some(p=>p&&p.detailExpands!=null);box.append(el('div','empty',T(has?'暂无符合曝光门槛的数据':'等今晚数据更新后出现')));return}box.append(el('div','muted',`${T('你的原创帖点开率中位数')} ${(data.median*100).toFixed(1)}%（${data.count} ${T('条')}，${T('曝光 ≥ 500')}）`));for(const p of data.rows.slice(0,10)){const row=el('div','ang');row.append(el('div','text',X(p.firstLine||'—')),el('div','muted',`${T('点开率')} ${(p.openRate*100).toFixed(1)}% · ${T('曝光')} ${kfmt(num(p.impressions))} · ${T('关注数')} ${kfmt(num(p.follows))}`));if(p.verified)row.append(el('span','chip ok',T('已验证')));const a=openLink(p.link,'看原帖 ↗');if(a)row.append(a);box.append(row)}}
+
+  let refreshPromise = null, refreshAgain = false;
+  async function refresh() {
+    if(refreshPromise) { refreshAgain=true; return refreshPromise; }
+    refreshPromise=(async()=>{ do { refreshAgain=false; try { render(await load(),true) } catch(e) { $("sub").textContent=T("读取失败：")+(demo?"File access error":e.message); $("sub").title=demo?"File access error":e.message; } } while(refreshAgain) })();
+    try { await refreshPromise; } finally { refreshPromise=null; }
+  }
+
+  // ---------- 交互 ----------
+  document.querySelectorAll("button[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; ls.set("filter", filter); lastData && render(lastData) });
+  $("demoExit").onclick = () => { demo = false; setAppIcon(); ls.set("demo", false); applyLang(); toast(T("演示模式已关闭")); lastData && render(lastData) };
+  if ($("railDemo")) $("railDemo").onclick = () => (demo ? $("demoExit") : $("l-demo")).onclick();
+  $("l-demo").onclick = () => { demo = true; trOff = false; setAppIcon(); ls.set("demo", true); applyLang(); toast("Demo mode on · ⌘⇧D to exit"); lastData && render(lastData) };
+  document.querySelectorAll("#langSeg button[data-l]").forEach(b => b.onclick = () => { lang = b.dataset.l; ls.set("lang", lang); applyLang(); lastData && render(lastData) });
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "d" || e.key === "D")) {
+      e.preventDefault(); demo = !demo; trOff = false; setAppIcon(); ls.set("demo", demo); applyLang(); toast(demo ? "Demo mode on" : T("演示模式已关闭")); lastData && render(lastData);
+    }
+  });
+  document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { view = b.dataset.v; ls.set("view",view); showView() });
+  document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => { view=b.dataset.nav; ls.set("view",view); showView() });
+  document.querySelectorAll("[data-chart]").forEach(b => b.onclick = () => { chartTab=b.dataset.chart; ls.set("chartTab",chartTab); lastData && renderOverviewSafe(lastData) });
+  document.querySelectorAll("[data-feed]").forEach(b => b.onclick = () => { feedFilter=b.dataset.feed; lastData && render(lastData) });
+  document.querySelectorAll("[data-detail]").forEach(b => b.onclick = () => { detailTab=b.dataset.detail; lastData && renderDetail(lastData) });
+  $("goFeed").onclick = () => goWork("feedPanel","all");
+  $("goWorkbench").onclick = () => goWork("decisionPanel");
+  $("railChart").onclick = () => { view="overview";ls.set("view",view);showView();$("growthPanel").scrollIntoView({block:"nearest"}) };
+  $("railComments").onclick = () => goWork("commentsPanel");
+  applyLang();
+  $("postBtn").onclick = async () => {
+    const f = $("postFmt").value, link = $("postLink").value.trim(), b = $("postBtn");
+    if (link && !/^https:\/\/(x|twitter)\.com\//.test(link)) { toast(T("链接要是 https://x.com/ 开头的帖子地址")); return }
+    b.disabled = true;
+    try { await writeAction("posts", "已发", link ? { format: f, link } : { format: f }); $("postLink").value = ""; toast(T("记下了：") + T(f)); refresh() }
+    catch (e) { toast(T("写入失败：") + e.message) } finally { b.disabled = false }
+  };
+  $("rtext").oninput = () => { $("rerr").hidden = true };
+  $("rform").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const text = $("rtext").value.trim();
+    if (text.length < 4) { $("rerr").textContent = T("先写一句调研方向，至少几个字。"); $("rerr").hidden = false; return }
+    const sub = $("rsubmit"); if (sub.disabled) return; sub.disabled = true;
+    const now = new Date(), stamp = ptStamp(now), day = compact(stamp.slice(0, 10));
+    const first = text.split(/[，。、？！,.!?；;\n]/)[0];
+    const key = first.replace(/[\\/:*?"<>|#\[\]\s_]+/g, "").slice(0, 20) || "调研";
+    let name = `${day}_${key}`, i = 2;
+    while (await demoFs.exists(`${HUB}/research/${name}.md`).catch(() => false)) name = `${day}_${key}-${i++}`;
+    const owner = $("rowner").value;
+    const card = `---\nid: ${youId(now)}-r1\ntype: 调研单\nline: ${$("rline").value}\nplatform: Web\ndirection: \nowner: ${owner}\nstatus: 新\ncreated: ${stamp} PT\nsources: []\n---\n\n${text}\n\n默认产出：约 10 条视频和文章，每条 3 条干货，去重筛选后按主题分组；每条写来源链接和时间戳。交付写到 research/${name}_负责人.md（负责人写 scout / researcher / editor）。\n`;
+    try { await demoFs.mkdir(`${HUB}/research`, { recursive: true }).catch(() => {}); await demoFs.writeFile(`${HUB}/research/${name}.md`, card, "utf8"); $("rtext").value = ""; toast(owner ? `${T("已建单，交给")} ${T(ownerName[owner])}` : T("已建单，等Editor分派")); refresh() }
+    catch (e) { $("rerr").textContent = T("写入失败：") + e.message; $("rerr").hidden = false }
+    finally { sub.disabled = false }
+  };
+
+  // ---------- 启动 ----------
+  const setAppIcon = () => {};
+  let refreshTimer;
+  async function start() {
+    $("gate").hidden = true; $("app").hidden = false;
+    await refresh();
+    clearInterval(refreshTimer); refreshTimer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh() });
+  }
+  start();
+})();
+
+</script>
+</body>
+</html>
