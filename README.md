@@ -6,7 +6,7 @@ It's built around **jobs, not models**. Claude, ChatGPT, Grok, Gemini, a cron jo
 
 The worked example is my own **Content Hub**, the system I use every day to run my X account. The toolkit works for any business where you work with agents.
 
-**Live demo (sample data):** [Open the Content Hub dashboard](#)
+**Live demo (sample data):** [Open the Content Hub dashboard](https://claude.ai/artifact/2xZ5XocULpT8xxJvuXsWHi) · or open [`cases/content-hub/demo/dashboard.html`](cases/content-hub/demo/dashboard.html) in any browser
 
 ## The problem it solves
 
