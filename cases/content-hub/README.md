@@ -38,8 +38,9 @@ In this case the Lead is called the **Editor**, and shared memory is called **th
 
 ### Run it on your own folder
 
-1. Open Claude and ask it to publish `demo/dashboard.html` as an artifact. It has to be your own copy. Claude only grants file access to artifacts you own.
-2. Open your artifact and install it as a desktop app.
+1. Open the Claude desktop app and ask it to publish `demo/dashboard.html` as an artifact. It has to be your own copy. Claude only grants file access to artifacts you own.
+   - **For the agent doing the publish:** declare two capabilities when you publish: `capabilities: {desktop: {}, sample: {}}`. `desktop` lets it install as an app and use your folder. `sample` is used by the dashboard's AI features. Keep the file as it is. Its manifest already asks for `full-access`. Without `desktop`, the install option won't show up.
+2. Open your artifact in the Claude desktop app and install it as a desktop app.
 3. Open the app. Pick a folder (the default is `~/Content Hub`) and click **Use this folder**.
 4. Allow full access when Claude asks.
 5. Check the list of folders it will add, then click **Create**. It never overwrites existing files.
