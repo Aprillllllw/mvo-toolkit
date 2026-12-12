@@ -244,7 +244,7 @@ Every night at [time], daily note to /x-team/data/daily/YYYY-MM-DD.md, under 150
 - each original post today: views | likes | replies | saves | follows from that post (only if you can read it)
 - new followers today, total followers
 - one line only if something is odd (3x above normal or under half)
-- if you can't read my numbers, tell me exactly what's missing and I'll send a screenshot
+- You can only see my public numbers. Follows from a post, profile visits and detail expands live in my signed-in analytics. If those fields aren't in your data, skip the metrics that need them and say which ones you skipped. Never estimate them
 
 Every Sunday, weekly review to /x-team/data/weekly/YYYY-Www.md:
 1. Last 7 days vs my baseline: which topics, formats and times won or lost
@@ -260,6 +260,8 @@ Tests: when I say "I want to test this", make a card in /x-team/data/tests/: num
 
 Rule: when you can't tell what caused a change, write "guess". Never credit all new followers to one post.
 ```
+
+Why 07 may skip some metrics: see "Where the numbers come from" in [`x_metrics.md`](../x_metrics.md).
 
 ### 08 Idea Bank (on call)
 

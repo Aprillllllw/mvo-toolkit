@@ -27,9 +27,28 @@ The dashboard reads three tables.
 
 **Table 3: Follower snapshots (one number per day).** Your total followers, written down at the same time each day.
 
-How to get it:
-- X analytics (Premium) shows the post fields. Check whether your plan lets you export them. If not, a screenshot works. Most AI tools can read the numbers from it.
-- Follower count: X analytics may not give you a clean daily total. Having a bot (or you) write it down once a day is the safe way. Two metrics below need it.
+## Where the numbers come from (read this before you build)
+
+Your numbers live in two places, and most agents can only reach one of them.
+
+**Public numbers.** Views, likes, replies, reposts, saves and your follower count are shown on X to anyone. Grok can usually read them, and so can most agents that search X.
+
+**Account-only numbers.** Follows from a post, profile visits and detail expands only exist inside your own X analytics, behind your login. Grok can't see them.
+
+What that means for the dashboard:
+
+| Works with public numbers only | Needs account-only numbers |
+|---|---|
+| Total followers, 7-day views, median views | Follows per 10K views |
+| Saves, save rate, save-to-like ratio | Profile to follow rate |
+| 20x breakout rate, post quadrants (without dot size) | Growth attribution matrix (the black bars) |
+| | Hook open rate |
+
+So if your team runs on Grok alone, you'll get the reach and quality half of the dashboard. The conversion half (the part that showed me which days actually brought followers) needs data from your signed-in analytics.
+
+How I handle it: my own analytics feed these fields into the tables. I've left that part out of this kit, because it depends on your login and on X pages that change without notice. It's worth setting up in a way that fits your own account and X's rules. Places to start: the export options in your X analytics, or X's official API (check which of these fields it actually gives you for your own posts).
+
+Whichever route you pick, keep the three tables above. Then every metric on this page works the same way it does for me.
 
 Which table feeds what: 7-day views, follows per 10K views and profile to follow rate use the daily table (posts and replies together). Median views, saves and save-to-like use the post table. Total followers and the 20x breakout rate need the snapshots.
 
