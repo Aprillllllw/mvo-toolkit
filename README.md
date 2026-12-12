@@ -38,6 +38,9 @@ Minimum Viable Organization        the method
 | 2 | [`02_blueprint.md`](02_blueprint.md) + [`cases/content-hub/how_it_runs.md`](cases/content-hub/how_it_runs.md) | The single-report architecture, and a real 24-hour run |
 | 3 | [`03_automate_or_not.md`](03_automate_or_not.md) | What to automate, and what a founder should never hand off |
 | 4 | [`04_setup_checklist.md`](04_setup_checklist.md) + [`prompts/ai_chief_of_staff.md`](prompts/ai_chief_of_staff.md) | No-code setup checklist, and a paste-ready prompt for Claude or ChatGPT |
+| + | [`cases/content-hub/grok-bots/`](cases/content-hub/grok-bots/) | Starter Grok Bot team for X growth: a Chief plus 9 single-job bots, paste-ready |
+| + | [`cases/content-hub/x_metrics.md`](cases/content-hub/x_metrics.md) | The X metrics on the dashboard, and how each one is made from raw counts |
+| + | [`cases/content-hub/demo/dashboard.html`](cases/content-hub/demo/dashboard.html) | The visual command center, with motion, on sample data |
 
 ## The roles
 

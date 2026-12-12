@@ -14,6 +14,8 @@ In this case the Lead is called the **Editor**, and shared memory is called **th
 | [`decision_card.md`](decision_card.md) | The daily decision card, with angles and first lines |
 | [`research_request.md`](research_request.md) | How I ask for research, and what comes back |
 | [`demo/`](demo/) | The dashboard, running on sample data |
+| [`grok-bots/`](grok-bots/) | A starter Grok Bot team: the Chief plus 9 single-job bots, paste-ready |
+| [`x_metrics.md`](x_metrics.md) | Every X metric on the dashboard, and how it's made |
 
 ## The roles in this case
 
