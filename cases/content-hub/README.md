@@ -31,9 +31,19 @@ In this case the Lead is called the **Editor**, and shared memory is called **th
 
 ## The dashboard
 
-The demo is the same dashboard I use, with sample data in place of my own. Clicks work but aren't saved.
+`demo/dashboard.html` is the dashboard I use every day. One file, two modes.
 
-- Open `demo/dashboard.html` in any browser. The "get angles" button shows sample angles.
-- Open the live version on Claude (link in the main README) and the button writes fresh angles with Claude.
+- **In a browser or on the live link:** it runs on sample data. Clicks work but aren't saved.
+- **As a Claude desktop app:** it reads and writes your own hub folder.
 
-It's a view-only demo. It can't read your own folder as it is: a page opened in a browser can't read local files, and the code expects the card fields used in my hub (some in Chinese). To wire it to real data, swap the `demoFs` object for real file access and map the fields. Treat it as a design starting point, not a finished app.
+### Run it on your own folder
+
+1. Open Claude and ask it to publish `demo/dashboard.html` as an artifact. It has to be your own copy. Claude only grants file access to artifacts you own.
+2. Open your artifact and install it as a desktop app.
+3. Open the app. Pick a folder (the default is `~/Content Hub`) and click **Use this folder**.
+4. Allow full access when Claude asks.
+5. Check the list of folders it will add, then click **Create**. It never overwrites existing files.
+
+Then point your agents at that folder. They write cards in the formats in [Hub rules](hub/HUB_RULES.md). The dashboard picks them up.
+
+The interface is English only. To add your language, see [Add a language](ADD_A_LANGUAGE.md).

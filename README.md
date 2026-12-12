@@ -6,7 +6,7 @@ It's built around **jobs, not models**. Claude, ChatGPT, Grok, Gemini, a cron jo
 
 The worked example is my own **Content Hub**, the system I use every day to run my X account. The toolkit works for any business where you work with agents.
 
-**Live demo (sample data):** [Open the Content Hub dashboard](https://claude.ai/artifact/2xZ5XocULpT8xxJvuXsWHi) · or open [`cases/content-hub/demo/dashboard.html`](cases/content-hub/demo/dashboard.html) in any browser
+**Live demo (sample data):** [Open the Content Hub dashboard](https://claude.ai/artifact/2xZ5XocULpT8xxJvuXsWHi) · or open [`cases/content-hub/demo/dashboard.html`](cases/content-hub/demo/dashboard.html) in any browser. To run it on your own folder, see [the install steps](cases/content-hub/README.md#run-it-on-your-own-folder).
 
 ## The problem it solves
 
@@ -40,7 +40,7 @@ Minimum Viable Organization        the method
 | 4 | [`04_setup_checklist.md`](04_setup_checklist.md) + [`prompts/ai_chief_of_staff.md`](prompts/ai_chief_of_staff.md) | No-code setup checklist, and a paste-ready prompt for Claude or ChatGPT |
 | + | [`cases/content-hub/grok-bots/`](cases/content-hub/grok-bots/) | Starter Grok Bot team for X growth: a Chief plus 9 single-job bots, paste-ready |
 | + | [`cases/content-hub/x_metrics.md`](cases/content-hub/x_metrics.md) | The X metrics on the dashboard, and how each one is made from raw counts |
-| + | [`cases/content-hub/demo/dashboard.html`](cases/content-hub/demo/dashboard.html) | The visual command center, with motion, on sample data |
+| + | [`cases/content-hub/demo/dashboard.html`](cases/content-hub/demo/dashboard.html) | The visual command center. Sample data in a browser, your own folder as a Claude desktop app |
 
 ## The roles
 
