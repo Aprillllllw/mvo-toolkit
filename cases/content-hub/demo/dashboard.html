@@ -186,6 +186,7 @@
 .motion-rail{position:absolute;right:2px;top:8px;bottom:8px;width:3px;background:#F1F1EE;pointer-events:none}.motion-thumb{width:3px;height:52px;background:#C8CBD2;border-radius:99px}
 .hot-list{flex:1;min-height:260px;overflow-y:auto;position:relative}.hot-track.run{animation:hotUp var(--dur,60s) linear infinite}
 .chart.motion-enter>svg:not(.chart-ghost){animation:chart-in 320ms ease both}.chart-ghost{position:absolute;inset:0;pointer-events:none;animation:chart-out 320ms ease forwards}
+.kpi-val{font-variant-numeric:tabular-nums}.kpis.kpi-enter .ticks i{transform-origin:bottom center;animation:tick-rise 780ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--td,0ms)}@keyframes tick-rise{from{transform:scaleY(.08);opacity:.15}to{transform:scaleY(1);opacity:1}}
 .motion-enter .px-cell{animation:pixel-in 340ms ease both;animation-delay:var(--delay)}
 .motion-enter .quad-node{animation:quad-in 500ms cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--delay);transform-box:fill-box;transform-origin:center}
 @keyframes chart-in{from{opacity:0}to{opacity:1}}@keyframes chart-out{to{opacity:0}}
@@ -325,40 +326,47 @@ class PcbPipelineMotion {
 
     const stRect = this.stageEl.getBoundingClientRect();
     if (stRect.width === 0 || stRect.height === 0) return;
+    const sx = this.stageEl.offsetWidth ? stRect.width / this.stageEl.offsetWidth : 1;
+    const sy = this.stageEl.offsetHeight ? stRect.height / this.stageEl.offsetHeight : 1;
+    const toolbarEl = this.stageEl.querySelector(".pipe-toolbar");
+    const tbBottom = toolbarEl ? (toolbarEl.getBoundingClientRect().bottom - stRect.top) / sy : null;
 
     const botPts = this.botNodes.map((node) => {
       const r = node.getBoundingClientRect();
       return {
-        x: r.left + r.width / 2 - stRect.left,
-        y: r.bottom - stRect.top + 1,
+        x: (r.left + r.width / 2 - stRect.left) / sx,
+        y: tbBottom != null ? tbBottom : (r.bottom - stRect.top) / sy + 1,
       };
     });
 
     const fcPts = this.folderNodes.map((node) => {
       const r = node.getBoundingClientRect();
       return {
-        cx: r.left + r.width / 2 - stRect.left,
-        top: r.top - stRect.top,
-        bot: r.bottom - stRect.top,
-        left: r.left - stRect.left,
-        right: r.right - stRect.left,
+        cx: (r.left + r.width / 2 - stRect.left) / sx,
+        top: (r.top - stRect.top) / sy,
+        bot: (r.bottom - stRect.top) / sy,
+        left: (r.left - stRect.left) / sx,
+        right: (r.right - stRect.left) / sx,
       };
     });
 
-    const corridorY0 = botPts[0].y + 11;
-    const gutterX1 = (fcPts[0].right + fcPts[1].left) / 2;
-    const gutterX2 = (fcPts[1].right + fcPts[2].left) / 2;
-    const midRowY = (fcPts[0].bot + fcPts[3].top) / 2;
+    // Strict gutter corridors so traces never cross card surfaces (even under zoom)
+    const row1Top = Math.min(...fcPts.map(p => p.top));
+    const topGap = Math.max(18, row1Top - botPts[0].y);
+    const corridorY0 = botPts[0].y + Math.min(9, topGap * 0.30);
+    const row1Lane = row1Top - Math.min(10, topGap * 0.34);
 
     // Use current writer attribution and actual responsive grid gutters.
     const routes = fcPts.map((fc, folder) => {
       const bot = Number(this.folderNodes[folder].dataset.writerIndex || 0), bp = botPts[bot];
       const rowStart = fcPts.findIndex(p => Math.abs(p.top - fc.top) < 2);
       const upper = fcPts.filter(p => p.bot < fc.top - 2);
-      const lane = upper.length ? (Math.max(...upper.map(p => p.bot)) + fc.top) / 2 : fc.top - 10;
-      const gutter = rowStart === folder ? fc.left - 6 : (fcPts[folder-1].right + fc.left) / 2;
-      const pts = upper.length ? [[bp.x,bp.y],[bp.x,corridorY0],[gutter,corridorY0],[gutter,lane],[fc.cx,lane],[fc.cx,fc.top]] : [[bp.x,bp.y],[bp.x,lane],[fc.cx,lane],[fc.cx,fc.top]];
-      return {id:folder,bot,folder,blush:folder===1||folder===2||folder===5,pts};
+      const lane = upper.length ? (Math.max(...upper.map(p => p.bot)) + fc.top) / 2 : row1Lane;
+      const gutter = rowStart === folder ? fc.left - 7 : (fcPts[folder - 1].right + fc.left) / 2;
+      const pts = upper.length
+        ? [[bp.x, bp.y], [bp.x, corridorY0], [gutter, corridorY0], [gutter, lane], [fc.cx, lane], [fc.cx, fc.top]]
+        : [[bp.x, bp.y], [bp.x, lane], [fc.cx, lane], [fc.cx, fc.top]];
+      return { id: folder, bot, folder, blush: folder === 1 || folder === 2 || folder === 5, pts };
     });
 
     this.pcbSvg.innerHTML = "";
@@ -589,7 +597,7 @@ class HubMotion {
   beforeRender(){if(this.ticker)this.feedOffset=this.ticker.offset;this.ticker?.destroy();this.ticker=null;}
   syncMode(animated,feedReady=true){const entering=animated&&!this.animated,leaving=!animated&&this.animated;this.animated=animated;
     if(entering)this.kpiDone=false;
-    if(this.bus){this.bus.reducedMotion=this.reduced;if(animated&&!this.reduced){if(!this.bus.ambientTimer)this.bus.startAmbientLoop(5000)}else{this.bus.stopAmbientLoop();if(leaving||this.reduced)this.bus.cancelActive()}}
+    if(this.bus){this.bus.reducedMotion=this.reduced;if(animated&&!this.reduced){if(!this.bus.ambientTimer)this.bus.startAmbientLoop(2400)}else{this.bus.stopAmbientLoop();if(leaving||this.reduced)this.bus.cancelActive()}}
     if(!animated||this.reduced){this.ticker?.destroy();this.ticker=null;}
     else if(feedReady&&!this.ticker&&document.getElementById('feed').children.length)this.ticker=new FeedMotion(document.getElementById('feed'),this.feedOffset);
     this.ticker?.resume();
@@ -603,9 +611,10 @@ class HubMotion {
   }
   comments(ids,realRefresh){this.freshIds=new Set(realRefresh&&!this.reduced&&this.commentIds?ids.filter(id=>!this.commentIds.has(id)):[]);if(realRefresh)this.commentIds=new Set(ids);}
   finishComments(){this.freshIds.clear()}
-  numbers(root,format=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),visible=true){if(!visible||this.kpiDone)return;this.kpiDone=true;if(this.reduced)return;
-    root.querySelectorAll('.kpi-val').forEach(node=>{const final=node.textContent,match=final.match(/^([+−-]?)([\d,]+(?:\.\d+)?)(.*)$/);if(!match)return;const to=Number(match[2].replaceAll(',','')),decimals=(match[2].split('.')[1]||'').length,start=performance.now();node.setAttribute('aria-label',final);
-      const tick=now=>{if(!node.isConnected)return;const p=Math.min(1,(now-start)/1100);node.textContent=T(p===1||this.reduced?final:match[1]+format(to*(1-(1-p)**3),decimals)+match[3]);if(p<1&&!this.reduced)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  numbers(root,format=(n,d)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),visible=true,force=false){if(!visible||(!force&&this.kpiDone))return;this.kpiDone=true;if(this.reduced)return;
+    root.classList.remove('kpi-enter');void root.offsetWidth;root.classList.add('kpi-enter');
+    root.querySelectorAll('.kpi-val').forEach((node,idx)=>{const final=node.dataset.finalVal||node.textContent;node.dataset.finalVal=final;const match=final.match(/^([+−-]?)([\d,]+(?:\.\d+)?)(.*)$/);if(!match)return;const to=Number(match[2].replaceAll(',','')),decimals=(match[2].split('.')[1]||'').length,delay=idx*55,dur=1450,start=performance.now()+delay;node.setAttribute('aria-label',final);node.textContent=T(match[1]+format(0,decimals)+match[3]);
+      const tick=now=>{if(!node.isConnected)return;if(now<start){requestAnimationFrame(tick);return;}const p=Math.min(1,(now-start)/dur);node.textContent=T(p===1||this.reduced?final:match[1]+format(to*(1-(1-p)**3),decimals)+match[3]);if(p<1&&!this.reduced)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   }
 }
 window.ContentHubMotion={HubMotion,PcbPipelineMotion,FeedMotion};
@@ -812,39 +821,124 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
     const now = new Date(), today = ptDay(now), yesterday = ptDay(new Date(now-864e5));
     const put = (path,text) => { sampleFiles.set(`${HUB}/${path}`, text); sampleTimes.set(`${HUB}/${path}`, +now); sampleDirs.add(`${HUB}/${path.slice(0,path.lastIndexOf('/'))}`); };
     const card = (fields, body) => `---\n${Object.entries(fields).map(([k,v])=>`${k}: ${v}`).join('\n')}\n---\n\n${body}\n\n`;
-    const themes = ['Sample: a fictional lab ships a coding model','Sample: a creator shares a launch teardown','Sample: compare two editing workflows','Sample: a small team tests a clearer signup page'];
+    const feedItems = [
+      { title: 'Why 10 AI bots create more work unless 1 manager filters them', owner: 'scout', chase: true, line: 'personal brand', minsAgo: 6, body: 'Execution cost dropped to zero, but management load still scales with every new bot. One reporting line fixes the bottleneck.\n\nWorth chasing\n\nFact-check boundaries:\nKeep all time-saving numbers tied to your own workflow logs.\n\nSuggested angles:\n1. Show the 3 stages: AI User -> AI Project Manager -> AI Business Owner.\n2. Contrast 10 noisy chat tabs with 1 shared local folder.\n3. Share a 30-minute no-code setup checklist.' },
+      { title: 'Solo builder cuts daily research triage from 2h to 20m with local vault', owner: 'script', chase: false, line: 'personal brand', minsAgo: 3, body: 'Moving agent outputs into 4 shared markdown folders eliminates copy-paste across tools.\n\nFact-check boundaries:\nDescribe the workflow structure without promising universal results.\n\nSuggested angles:\n1. Walk through the 4-folder memory layout.\n2. Explain why bots should never ping the founder directly.' },
+      { title: 'High views vs high saves: why viral reach rarely converts into buyers', owner: 'researcher', chase: true, line: 'personal brand', minsAgo: 35, body: 'Comparing broad reach posts against checklist frameworks reveals a huge gap in profile conversion.\n\nWorth chasing\n\nSuggested angles:\n1. Put a 78K high-save post next to a 296K broad-reach post.\n2. Explain what makes readers bookmark instead of scroll past.' },
+      { title: 'Small-account breakout study: checklists beat one-line memes on save rate', owner: 'scout', chase: true, line: 'personal brand', minsAgo: 52, body: 'Structured playbooks and decision checklists earn dramatically higher saves-to-likes ratios for builders.\n\nWorth chasing' },
+      { title: 'Local-first markdown memory vs hosted vector DBs for solo operators', owner: 'script', chase: false, line: 'side project', minsAgo: 74, body: 'Plain markdown folders are inspectable, versionable, and readable by every desktop coding agent.' },
+      { title: 'Pre-publish QA guardrails: catching overclaims before hitting post', owner: 'researcher', chase: false, line: 'personal brand', minsAgo: 98, body: 'Automated redline checks verify date ranges, sample sizes, and remove hype adjectives before review.' },
+      { title: 'Designing a 30-minute founder decision window at 07:30 every morning', owner: 'scout', chase: false, line: 'personal brand', minsAgo: 126, body: 'Batching overnight agent briefs into Option A / B / C cards protects deep creative hours.' },
+      { title: 'One-page visual frameworks: why narrow mobile readability drives shares', owner: 'script', chase: false, line: 'personal brand', minsAgo: 160, body: 'Full-bleed diagrams readable without tapping to zoom outperform dense multi-panel posters inside long articles.' },
+      { title: 'How to turn one validated short post into a flagship long-form article', owner: 'researcher', chase: false, line: 'personal brand', minsAgo: 210, body: 'Test hooks with low-effort short posts first, then promote proven topics into deep guides.' }
+    ];
     const groups = {feed:'news',packs:'idea pack',decisions:'decision card',research:'research request',posts:'post',comments:'comment to join',qa:'qa',hooks:'hook',actions:'action'};
     for (const dir of [...Object.keys(groups),'targets','angles','metrics','ledgers']) sampleDirs.add(`${HUB}/${dir}`);
-    for (const [dir,type] of Object.entries(groups)) for (let i=0;i<4;i++) {
-      const day = i===3 ? yesterday : today, owner = ({feed:['script','scout','researcher'][i%3],decisions:'editor',qa:'auditor',posts:'scout'})[dir] || 'researcher';
-      const stamp = ptStamp(new Date(now-(i===3?864e5:0)-i*6e4));
-      const f = {id:`sample-${dir}-${i}`,type,line:i===2?'side project':'personal brand',platform:dir==='research'?'Web':'X',direction:'Creator workflows',owner,status:'new',created:`${stamp}`,sources:`[https://example.com/sample/${dir}/${i}]`};
-      let body=`# ${themes[i]}\n\nThis fictional example explores AI tools, creator workflows, and sustainable audience growth. Review the source, choose a small experiment, and record what you learn.\n\nA practical next step: compare the same task with a simple checklist.`;
-      if(dir==='comments') Object.assign(f,{type:i===2?'reply needed':type,author:'example',followers:12000,postedAt:stamp,link:`https://x.com/example/status/${100+i}`,post:'A sample discussion about creative workflows'});
-      if(dir==='comments') body += '\n\nPost summary: A creator compares two workflows.\nAngle: Ask which step saves effort.\nAvoid: Do not invent results.';
-      if(dir==='research') { f.status=i===0?'ready':i===1?'In progress':'new'; body+='\n\nDeliverable: a source list and three testable ideas.'; }
-      if(dir==='hooks') Object.assign(f,{views:24000+i*6000,followers:600,ratio:40+i*10,hookTier:i===3?'Breakout post':'Hook candidate',pattern:'Question',link:`https://x.com/example/status/${200+i}`});
-      if(dir==='posts') Object.assign(f,{date:day,link:`https://x.com/example/status/${300+i}`});
-      if(dir==='feed' && i===1) { f.status='Worth chasing'; body+='\n\nWorth chasing\n\nAngles:\n1. What changed for a solo creator, in one example.\n2. The tradeoff nobody mentions.\n3. A 3-step test readers can try today.'; }
-      if(dir==='actions') Object.assign(f,{target:`sample-feed-${i}`,action:i===0?'Skip':'Seen',by:'you'});
-      const filename = dir === "research" ? `${dir}/${day}_sample-${i}_${owner}.md` : `${dir}/${day}_${owner}.md`;
-      put(filename,(sampleFiles.get(`${HUB}/${filename}`)||'')+card(f,body));
+
+    feedItems.forEach((it, i) => {
+      const stamp = ptStamp(new Date(now - it.minsAgo * 60000));
+      const f = { id: `sample-feed-${i}`, type: 'news', line: it.line, platform: 'X', direction: 'AI systems & growth', owner: it.owner, status: it.chase ? 'Worth chasing' : 'new', created: stamp, sources: `[https://example.com/brief/${i+1}]` };
+      const fn = `feed/${today}_${it.owner}.md`;
+      put(fn, (sampleFiles.get(`${HUB}/${fn}`) || '') + card(f, `# ${it.title}\n\n${it.body}`));
+    });
+
+    const decItems = [
+      { title: 'Build a 1-page AI Org blueprint for solo founders', score: '9.4', body: 'High save potential. Pairs directly with the 4-layer architecture diagram and 30-minute no-code setup checklist.' },
+      { title: 'Compare 78K high-save post vs 296K broad-reach chart', score: '9.1', body: 'Sharp contrarian data angle showing why follows per 10K views matters more than vanity impressions.' },
+      { title: 'What I never automate: original voice, judgment & live replies', score: '8.8', body: 'Addresses AI-slop skepticism directly and reinforces founder positioning.' },
+      { title: '24 hours inside a single-manager Content Hub', score: '8.6', body: 'Timeline walkthrough from overnight scraping to the 07:30 founder decision window.' }
+    ];
+    decItems.forEach((d, i) => {
+      const stamp = ptStamp(new Date(now - (i + 1) * 180000));
+      const fn = `decisions/${today}_editor.md`;
+      put(fn, (sampleFiles.get(`${HUB}/${fn}`) || '') + card({ id: `sample-dec-${i}`, type: 'decision card', line: 'personal brand', platform: 'X', owner: 'editor', score: d.score, status: 'new', created: stamp, sources: `[https://example.com/decision/${i+1}]` }, `# ${d.title}\n\n${d.body}`));
+    });
+
+    const resItems = [
+      { slug: 'ai-org-vs-10-bots', status: 'ready', owner: 'researcher', title: 'AI Org vs 10 chat tabs: management overhead breakdown' },
+      { slug: 'high-save-hook-patterns', status: 'In progress', owner: 'researcher', title: 'Analyze top 100 small-account high-save hook patterns' },
+      { slug: 'founder-time-portfolio', status: 'In progress', owner: 'editor', title: 'Founder time audit: 80% prep vs 20% high-margin decisions' },
+      { slug: 'mobile-diagram-readability', status: 'new', owner: 'scout', title: 'Benchmark inline article diagram legibility on mobile' }
+    ];
+    resItems.forEach((r, i) => {
+      const stamp = ptStamp(new Date(now - (i + 1) * 240000));
+      const fn = `research/${today}_${r.slug}_${r.owner}.md`;
+      put(fn, card({ id: `sample-res-${i}`, type: 'research request', line: 'personal brand', platform: 'Web', owner: r.owner, status: r.status, created: stamp, sources: `[https://example.com/research/${r.slug}]` }, `# ${r.title}\n\nDeliverable: source links, verified numbers, and three actionable angles.`));
+    });
+
+    const hookItems = [
+      { hook: 'Most AI workflows make you busier. Here is the 1-manager org chart that cut my triage time in half.', views: 84000, followers: 600, ratio: 140, tier: 'Breakout post', pattern: 'Contrarian' },
+      { hook: 'I audited 100 small-account viral posts: checklists beat memes by 32x on saves.', views: 51000, followers: 600, ratio: 85, tier: 'Breakout post', pattern: 'Data study' },
+      { hook: '78K views brought 558 follows. 296K views brought 14. Views lie. Track conversion.', views: 42000, followers: 600, ratio: 70, tier: 'Hook candidate', pattern: 'Comparison' },
+      { hook: '30-minute no-code setup: 4 shared folders, 1 AI manager, zero copy-paste between tabs.', views: 36000, followers: 600, ratio: 60, tier: 'Hook candidate', pattern: 'Checklist' },
+      { hook: 'You do not need a 10th AI tool. You need a reporting line for the first 9.', views: 30000, followers: 600, ratio: 50, tier: 'Hook candidate', pattern: 'Contrarian' },
+      { hook: 'Which part of your weekly workflow do you still copy-paste by hand?', views: 24000, followers: 600, ratio: 40, tier: 'Hook candidate', pattern: 'Question' }
+    ];
+    hookItems.forEach((h, i) => {
+      const stamp = ptStamp(new Date(now - i * 300000));
+      const fn = `hooks/${today}_scout.md`;
+      put(fn, (sampleFiles.get(`${HUB}/${fn}`) || '') + card({ id: `sample-hook-${i}`, type: 'hook', line: 'personal brand', platform: 'X', owner: 'scout', status: 'new', created: stamp, views: h.views, followers: h.followers, ratio: h.ratio, hookTier: h.tier, pattern: h.pattern, link: `https://x.com/example/status/${200+i}`, sources: '[]' }, `Hook: ${h.hook}\nPattern: ${h.pattern}\nWhy it worked: Opens with a sharp, concrete contrast instead of abstract advice.\nTemplate for me: [Common habit fails]. Here is the [simple mechanism] that changed [measurable outcome].`));
+    });
+
+    for (let i = 0; i < 3; i++) {
+      const stamp = ptStamp(new Date(now - i * 3600000));
+      const fn = `posts/${today}_scout.md`;
+      put(fn, (sampleFiles.get(`${HUB}/${fn}`) || '') + card({ id: `sample-post-${i}`, type: 'post', line: 'personal brand', platform: 'X', owner: 'script', date: today, format: ['One-pager', 'Long post', 'Opinion'][i], status: 'new', created: stamp, link: `https://x.com/example/status/${300+i}`, sources: '[]' }, `# ${feedItems[i].title}\n\nPublished sample post.`));
     }
-    const targetFields={id:'sample-targets',type:'target list',line:'personal brand',platform:'X',owner:'editor',status:'new',created:`${ptStamp(now)}`,sources:'[]',myFollowers:1500,threshold:4500};
-    put('targets/big_followers_editor.md',card(targetFields,'- @example Followers 12000'));
-    put('targets/manual_list_editor.md',card({...targetFields,id:'sample-manual'},'## Add\n- @example\n\n## Remove\n'));
-    put(`targets/new_followers_${today}_editor.md`,card({...targetFields,id:'sample-followers',bigNew:1},'- @example Followers 12000'));
-    put('targets/benchmarks.md','Sample benchmark accounts: @example');
-    const days={}, posts=[];
-    for(let i=0;i<30;i++) {
-      const date=ptDay(new Date(now-(29-i)*864e5)), impressions=1800+i*310;
-      days[date]={posts:2,replies:4,postImpressions:impressions,postFollows:12+i*2,postProfileVisits:90+i*6,replyImpressions:600+i*70,replyFollows:3,replyProfileVisits:25+i};
-      put(`metrics/${date}_scout.md`,card({id:`snapshot-${i}`,type:'metric',platform:'X',owner:'scout',created:`${date} 00:00`,followers:100+i*48,sources:'[]'},'Sample daily follower snapshot.'));
-      for(let j=0;j<2;j++) posts.push({id:`sample-${i}-${j}`,link:`https://x.com/example/status/${10000+i*2+j}`,postedAt:`${date}T12:00:00Z`,date,firstLine:themes[(i+j)%4],media:j?'image':'text',impressions:Math.round(impressions*(j?.35:.65)),likes:30+i*2,replies:4+j,reposts:2+j,bookmarks:20+i*3,shares:2,follows:6+i,profileVisits:45+i*3});
-    }
-    put('metrics/x_analytics_editor.json',JSON.stringify({source:'Fictional sample data',fetched_at:now.toISOString(),note:'Generated locally for this sample; all figures are fictional.',days,posts}));
-    put('hooks/hook_library.md','Sample hook library: ask a concrete question; explain one tradeoff.');
-    put('fetch.log',`${ptStamp(now)} Sample feed refreshed`);
+
+    const cmtItems = [
+      { author: 'solo_founder_a', followers: 42000, minsAgo: 6, replies: 4, summary: 'One-person companies in 2027 only need 1 AI manager and clean shared memory.', angle: 'Share the 4-folder local vault setup that removes copy-paste.', avoid: 'Do not pitch tools; share the mechanism.' },
+      { author: 'ai_builder_b', followers: 28000, minsAgo: 18, replies: 7, summary: 'Which repetitive research step ate most of your week?', angle: 'Compare overnight silent collection vs noisy bot pings.', avoid: 'Do not invent unverified metrics.' },
+      { author: 'indie_ops_c', followers: 19500, minsAgo: 34, replies: 5, summary: 'Most X growth tools tell you what to post. None tell you why or who it is for.', angle: 'Add real conversion data: saves-to-likes vs vanity views.', avoid: 'Keep claims tied to observed metrics.' }
+    ];
+    cmtItems.forEach((c, i) => {
+      const stamp = ptStamp(new Date(now - c.minsAgo * 60000));
+      const fn = `comments/${today}_scout.md`;
+      put(fn, (sampleFiles.get(`${HUB}/${fn}`) || '') + card({ id: `sample-cmt-${i}`, type: 'comment to join', line: 'personal brand', platform: 'X', owner: 'scout', author: c.author, followers: c.followers, repliesAtScan: c.replies, postedAt: stamp, created: stamp, link: `https://x.com/example/status/${400+i}`, sources: '[]' }, `Post summary: ${c.summary}\nAngle: ${c.angle}\nAvoid: ${c.avoid}`));
+    });
+
+    put(`qa/${today}_auditor.md`, card({ id: 'sample-qa-0', type: 'qa', line: 'personal brand', platform: 'X', owner: 'auditor', status: 'new', created: ptStamp(now), sources: '[]' }, '# Pre-publish QA checks\n\nAll sample metrics verified against local demo ledger.'));
+    put(`packs/${today}_scout.md`, card({ id: 'sample-pack-0', type: 'idea pack', line: 'personal brand', platform: 'X', owner: 'scout', format: 'One-pager', status: 'new', created: ptStamp(now), sources: '[]' }, '# 3-stage AI maturity visual\n\nTurn the 3 stages into a scannable one-page diagram.'));
+
+    const targetFields = { id: 'sample-targets', type: 'target list', line: 'personal brand', platform: 'X', owner: 'editor', status: 'new', created: ptStamp(now), sources: '[]', myFollowers: 2400, threshold: 7200 };
+    put('targets/big_followers_editor.md', card(targetFields, '- @solo_founder_a Followers 42000\n- @ai_builder_b Followers 28000\n- @indie_ops_c Followers 19500'));
+    put('targets/manual_list_editor.md', card({ ...targetFields, id: 'sample-manual' }, '## Add\n- @solo_founder_a\n- @ai_builder_b\n- @indie_ops_c\n\n## Remove\n'));
+    put(`targets/new_followers_${today}_editor.md`, card({ ...targetFields, id: 'sample-followers', bigNew: 1 }, '- @solo_founder_a Followers 42000'));
+    put('targets/benchmarks.md', 'Sample benchmark accounts: @solo_founder_a, @ai_builder_b');
+
+    // 30-day fictional growth curve: one high-conversion peak and one high-views, low-conversion day.
+    const days = {}, posts = [];
+    const skyline = [
+      { imp: 4200,  fol: 14, likes: 38,  bm: 22 }, { imp: 6800,  fol: 22, likes: 54,  bm: 38 },
+      { imp: 5100,  fol: 18, likes: 46,  bm: 32 }, { imp: 9400,  fol: 34, likes: 72,  bm: 60 },
+      { imp: 7200,  fol: 26, likes: 62,  bm: 48 }, { imp: 11800, fol: 42, likes: 88,  bm: 78 },
+      { imp: 8600,  fol: 29, likes: 68,  bm: 52 }, { imp: 14500, fol: 58, likes: 112, bm: 124 },
+      { imp: 9800,  fol: 32, likes: 76,  bm: 64 }, { imp: 16200, fol: 68, likes: 128, bm: 148 },
+      { imp: 12400, fol: 44, likes: 94,  bm: 82 }, { imp: 19800, fol: 86, likes: 156, bm: 196 },
+      { imp: 15600, fol: 52, likes: 118, bm: 102 }, { imp: 24000, fol: 98, likes: 184, bm: 218 },
+      { imp: 18200, fol: 56, likes: 132, bm: 104 }, { imp: 14800, fol: 42, likes: 108, bm: 86 },
+      { imp: 21500, fol: 74, likes: 162, bm: 198 }, { imp: 16400, fol: 48, likes: 120, bm: 96 },
+      { imp: 34200, fol: 136, likes: 248, bm: 312 }, { imp: 26800, fol: 82, likes: 186, bm: 164 },
+      { imp: 78400, fol: 448, likes: 680, bm: 1040, title: 'How I built a 1-manager AI Org (Full Playbook)' }, // Q1 peak conversion
+      { imp: 31200, fol: 96, likes: 230, bm: 274 }, { imp: 22400, fol: 64, likes: 168, bm: 142 },
+      { imp: 28600, fol: 84, likes: 212, bm: 256 }, { imp: 56200, fol: 188, likes: 440, bm: 538, title: '1-page AI Org blueprint (30-min no-code setup)' }, // Q1 second peak
+      { imp: 24800, fol: 66, likes: 174, bm: 268 }, { imp: 19600, fol: 52, likes: 142, bm: 218 },
+      { imp: 296000, fol: 14, likes: 620, bm: 420, title: 'Broad viral chart: 2027 tech trends meme' }, // Q4 high views, low conversion
+      { imp: 44500, fol: 134, likes: 340, bm: 540 }, { imp: 36800, fol: 112, likes: 290, bm: 468 }
+    ];
+    let cumFol = 1120;
+    skyline.forEach((s, i) => {
+      const date = ptDay(new Date(now - (29 - i) * 864e5));
+      cumFol += Math.round(s.fol * 0.55);
+      days[date] = { posts: 2, replies: 4, postImpressions: s.imp, postFollows: s.fol, postProfileVisits: Math.max(95, Math.round(s.fol * 2.4)), replyImpressions: Math.round(s.imp * 0.14), replyFollows: 4, replyProfileVisits: 38 };
+      put(`metrics/${date}_scout.md`, card({ id: `snapshot-${i}`, type: 'metric', platform: 'X', owner: 'scout', created: `${date} 00:00`, followers: cumFol, sources: '[]' }, 'Sample daily follower snapshot.'));
+      const mainTitle = s.title || feedItems[i % feedItems.length].title;
+      posts.push({ id: `sample-${i}-0`, link: `https://x.com/example/status/${10000+i*2}`, postedAt: `${date}T13:00:00Z`, date, firstLine: mainTitle, media: 'image', impressions: Math.round(s.imp * 0.86), likes: s.likes, replies: Math.max(8, Math.round(s.likes * 0.12)), reposts: Math.max(5, Math.round(s.likes * 0.14)), bookmarks: s.bm, shares: 9, follows: Math.round(s.fol * 0.88), profileVisits: Math.max(60, Math.round(s.fol * 2.1)) });
+      posts.push({ id: `sample-${i}-1`, link: `https://x.com/example/status/${10000+i*2+1}`, postedAt: `${date}T19:00:00Z`, date, firstLine: feedItems[(i + 3) % feedItems.length].title, media: 'text', impressions: Math.round(s.imp * 0.14), likes: Math.max(18, Math.round(s.likes * 0.24)), replies: 5, reposts: 3, bookmarks: Math.max(10, Math.round(s.bm * 0.18)), shares: 2, follows: Math.max(2, Math.round(s.fol * 0.12)), profileVisits: Math.max(20, Math.round(s.fol * 0.4)) });
+    });
+    put('metrics/x_analytics_editor.json', JSON.stringify({ source: 'Fictional sample data', fetched_at: now.toISOString(), note: 'Generated locally for this sample; all figures are fictional.', days, posts }));
+    put('hooks/hook_library.md', 'Sample hook library: contrast vanity reach with conversion; lead with one concrete system.');
+    put('fetch.log', `${ptStamp(now)} Sample feed refreshed`);
   }
   seedSample();
   let hubRoot = localStorage.getItem('hubRoot') || '', fullAccess = false;
@@ -1178,7 +1272,7 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
     const box=$(work?'workChaseComments':chase?'chaseComments':'comments');box.replaceChildren();const labels=chase?['Commented','Skip']:['Replied','Skip'];
     const targets=buildTargets(d);const cards=d.comments.filter(c=>c.type===(chase?'comment to join':'reply needed')&&passFilter(c)&&!isHandled(c,d,labels)).sort((a,b)=>(chase?Number(commentTarget(b,targets).inList)-Number(commentTarget(a,targets).inList):0)||(b.postedAt||b.created||'').localeCompare(a.postedAt||a.created||''));
     $(work?'workChaseCount':chase?'chaseCommentCount':'cmtMeta').textContent=T(String(chase?cards.filter(c=>commentTarget(c,targets).qualified).length:cards.length));
-    const fresh24=c=>{const age=elapsedMinutes(c.postedAt||c.created,d);return age!=null&&age>=0&&age<=24*60};
+    const fresh24=c=>{const age=elapsedMinutes(c.postedAt||c.created,d);return age!=null&&age>=-5&&age<=24*60};
     const overviewChase=chase&&!work;
     const pool=overviewChase?cards.filter(fresh24):cards;
     const recent=chase?pool.filter(c=>commentTarget(c,targets).qualified):cards.filter(c=>{const age=elapsedMinutes(c.postedAt||c.created,d);return age!=null&&age>=0&&age<=48*60}).slice(0,10);
@@ -1188,7 +1282,7 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
     const appendComment=(c,parent)=>{const row=el('div',chase?'reply-row':'cmt');if(chase&&!motion.reduced&&motion.freshIds.has(c.id)){row.classList.add('fresh-highlight');row.addEventListener('animationend',()=>row.classList.remove('fresh-highlight'),{once:true});}const meta=el('div','reply-top');meta.append(el('span','handle',c.author||'—'));if(chase){const info=commentTarget(c,targets);meta.append(el('span','muted',`${T('Followers')} ${kfmt(num(c.followers))}`),el('span','chip',T(info.source)+(info.ratio==null?'':` · ×${info.ratio.toFixed(1)}`)))}meta.append(el('span','muted',relativeTime(c.postedAt||c.created,d)));row.append(meta);
       if(chase){row.append(el('div','muted',`${T('Replies at scan')} ${fmt(num(c.repliesAtScan))}`),el('div','text',X(hookField(c.body,'Post summary')||'—')),el('div','r-ai',X(hookField(c.body,'Angle')||'—')));const red=hookField(c.body,'Avoid');if(red)row.append(el('div','muted',T('Avoid')+' · '+X(red)))}else{row.append(el('div','clamp',X(c.body)));clickable(row,()=>selectCard(c,'comment'));}
       const foot=el('div','r-foot');const a=openLink(c.link,chase?'Join conversation ↗':'Reply ↗');if(a){a.className='btn primary';foot.append(a)}foot.append(actButtons(c,d.actions,chase?[['Commented',!a],['Skip',false]]:[['Replied',!a],['Skip',false]]));if(chase&&commentTarget(c,targets).handle)foot.append(targetActionButton(commentTarget(c,targets).handle,'Remove from list'));row.append(foot);parent.append(row)};
-    const FOLD=1;let host=box;
+    const FOLD=2;let host=box;
     if(overviewChase&&(recent.length>FOLD||rest.length)){recent.slice(0,FOLD).forEach(c=>appendComment(c,box));const extra=el('div','chase-extra');extra.hidden=!chaseOpen;recent.slice(FOLD).forEach(c=>appendComment(c,extra));box.append(extra);host=extra;
       const hidden=recent.length-Math.min(FOLD,recent.length)+rest.length;const tg=el('button','btn chase-toggle',chaseOpen?T('Collapse')+' ▴':`${T('Show all')} ${countText(hidden, 'post', 'posts')} ▾`);tg.setAttribute('aria-expanded',String(chaseOpen));tg.onclick=()=>{chaseOpen=!chaseOpen;renderComments(d,chase,work)};box.append(tg)}
     else recent.forEach(c=>appendComment(c,box));
@@ -1201,7 +1295,7 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
     if(d.benchmarkText==null)h.append(el('span','muted',T('Benchmark list unavailable, treated as empty')));
     if(d.readErrors.length){const s=el('span','read-error');s.title=d.readErrors.join('\n');s.append(el('i','dot bad'),d.readErrors.length===1?T('Read failed: ')+(d.readErrors[0]):`${d.readErrors.length} ${T('files failed to load')}`);h.append(s)}
     const ag=$('agents');ag.replaceChildren();for(const [key,name,ini,lim]of[['script','Script','S',60],['scout','Scout','S',120],['researcher','Researcher','R',180],['editor','Editor','E',1500],['auditor','Auditor','A',240]]){const ms=d.health[key],mins=ms?Math.max(0,Math.round((d.now-ms)/60000)):null;const chip=el('span','bot-chip'+(mins==null||mins>lim?' warn':''));chip.dataset.botIndex=String(['script','scout','researcher','editor','auditor'].indexOf(key));chip.append(el('span','av',ini),T(name),el('span','muted',mins==null?'—':mins<60?`${mins}m`:`${Math.floor(mins/60)}h`));if(ms)chip.title=ptStamp(new Date(ms));ag.append(chip)}}
-  function kpiV5(label,value,foot,right,values=[],hero=false,diagnostic=false){const box=el('div','kpi'+(hero?' hero-black':diagnostic?' grow':''));box.append(el('div','kpi-title',T(label)));const mid=el('div','kpi-mid');mid.append(el('span','kpi-val',value));const finite=values.filter(v=>v!=null&&Number.isFinite(v)).slice(-7);if(finite.length){const ticks=el('span','ticks'),max=Math.max(1,...finite);for(const v of finite){const i=el('i');i.style.height=(2+Math.max(0,v)/max*20)+'px';ticks.append(i)}mid.append(ticks)}box.append(mid);const bottom=el('div','kpi-foot');bottom.append(el('span',null,foot),el('span',hero&&right.startsWith('↑')?'positive':'',right));box.append(bottom);return box}
+  function kpiV5(label,value,foot,right,values=[],hero=false,diagnostic=false){const box=el('div','kpi'+(hero?' hero-black':diagnostic?' grow':''));box.append(el('div','kpi-title',T(label)));const mid=el('div','kpi-mid');mid.append(el('span','kpi-val',value));const finite=values.filter(v=>v!=null&&Number.isFinite(v)).slice(-7);if(finite.length){const ticks=el('span','ticks'),max=Math.max(1,...finite);finite.forEach((v,idx)=>{const i=el('i');i.style.height=(2+Math.max(0,v)/max*20)+'px';i.style.setProperty('--td',(idx*65)+'ms');ticks.append(i)});mid.append(ticks)}box.append(mid);const bottom=el('div','kpi-foot');bottom.append(el('span',null,foot),el('span',hero&&right.startsWith('↑')?'positive':'',right));box.append(bottom);return box}
   function validHooks(d){const map=new Map();for(const c of d.hooks.filter(passFilter)){const ratio=num(c.ratio)??M.ratio(num(c.views),num(c.followers));if((c.type==='hook'||c.type==='benchmark hook')&&ratio>=20&&(c.type!=='hook'||num(c.views)>=10000)){const key=c.link?normUrl(c.link):c.id;if(!map.has(key)||(c.created||'')>(map.get(key).created||''))map.set(key,c)}}return [...map.values()]}
   let motionRealRefresh=false;
   function renderOverviewSafe(d){
@@ -1224,7 +1318,7 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
     renderChart(data,appOnly);
     const hot=$('hotList');hot.replaceChildren();const eligible=d._items.filter(c=>!isHandled(c,d,['Skip','Pass'])).sort((a,b)=>Number(isChase(b,d))-Number(isChase(a,d))||d._eff(b).localeCompare(d._eff(a)));
     $('hotCount').textContent=T(T('Worth chasing')+' '+eligible.filter(c=>isChase(c,d)).length);if(!eligible.length)hot.append(el('div','empty',T('No news in the last 24 hours.')));
-    const track=el('div','hot-track');const mk=(c,clone)=>{const row=el('button','hot-row');if(clone){row.tabIndex=-1;row.setAttribute('aria-hidden','true')}const top=el('div','hot-top'),tags=el('div','meta');tags.append(el('span','chip'+(isChase(c,d)?' hot':''),T(isChase(c,d)?'Worth chasing':'Watch')),el('span','muted',T(ownerName[c.owner]||c.owner||'—')));top.append(tags,el('span','time',hm(d._eff(c),d)));row.append(top,el('div','hot-title clamp',X(titleOf(c))));row.onclick=()=>{feedFilter='all';selectCard(c,'feed')};return row};const list=eligible.slice(0,20);for(const c of list)track.append(mk(c,false));;if(list.length)hot.append(track)
+    const track=el('div','hot-track');const mk=(c,clone)=>{const row=el('button','hot-row');if(clone){row.tabIndex=-1;row.setAttribute('aria-hidden','true')}const top=el('div','hot-top'),tags=el('div','meta');tags.append(el('span','chip'+(isChase(c,d)?' hot':''),T(isChase(c,d)?'Worth chasing':'Watch')),el('span','muted',T(ownerName[c.owner]||c.owner||'—')));top.append(tags,el('span','time',hm(d._eff(c),d)));row.append(top,el('div','hot-title clamp',X(titleOf(c))));row.onclick=()=>{feedFilter='all';selectCard(c,'feed')};return row};const list=eligible.slice(0,20);for(const c of list)track.append(mk(c,false));if(list.length>=4){for(const c of list)track.append(mk(c,true));track.classList.add('run');track.style.setProperty('--dur',`${Math.max(22,list.length*3.2)}s`);}if(list.length)hot.append(track)
     const pp=$('pipe');pp.replaceChildren();const hooks=validHooks(d),chase=d._items.filter(c=>isChase(c,d)&&!isHandled(c,d,['Skip','Pass']));
     const activeResearch=d._research.filter(g=>!latestAction(d.researchDone,(g.req||g.del).id));
     const waiting=activeResearch.filter(g=>!g.del).length,ready=activeResearch.filter(g=>g.del?.status==='ready').length,working=activeResearch.length-waiting-ready;
@@ -1249,7 +1343,7 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
 
   function svgEl(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=T(text);return n}
   function legend(box,text,color){const s=el('span');const i=el('i');i.style.background=color;s.append(i,T(text));box.append(s)}
-  function renderChart(data,appOnly){const box=$('chart'),changed=motion.chartTab!==chartTab,old=changed&&!motion.reduced?box.querySelector('svg')?.cloneNode(true):null;motion.chartTab=chartTab;box.replaceChildren();box.classList.toggle('motion-enter',changed&&!motion.reduced);if(old){old.classList.add('chart-ghost');old.setAttribute('aria-hidden','true');old.removeAttribute('role');old.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));old.addEventListener('animationend',()=>old.remove(),{once:true});box.append(old);}$('chartHero').replaceChildren();$('chartLegend').replaceChildren();$('chartCallouts').replaceChildren();const m=data.matrix,q=data.quadrants,k=data.kpis;
+  function renderChart(data,appOnly){const box=$('chart'),changed=motion.chartTab!==chartTab||!box.childElementCount,old=motion.chartTab&&motion.chartTab!==chartTab&&!motion.reduced?box.querySelector('svg')?.cloneNode(true):null;motion.chartTab=chartTab;box.replaceChildren();box.classList.remove('motion-enter');if(changed&&!motion.reduced){void box.offsetWidth;box.classList.add('motion-enter');}if(old){old.classList.add('chart-ghost');old.setAttribute('aria-hidden','true');old.removeAttribute('role');old.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));old.addEventListener('animationend',()=>old.remove(),{once:true});box.append(old);}window.__replayChartAnim=()=>{box.classList.remove('motion-enter');void box.offsetWidth;box.classList.add('motion-enter');};window.__replayIntroAnim=()=>{motion.numbers($('kpis'),fmt,true,true);window.__replayChartAnim();try{motion.bus?.rebuildRoutes();motion.bus?.triggerDrop({routeId:0,label:'+1',light:true,durationMs:780});setTimeout(()=>motion.bus?.triggerDrop({routeId:2,label:'+1',light:false,durationMs:840}),320);}catch(e){}};window.__firePcbPulse=(routeId=0,label='+1',light=false)=>{try{motion.bus?.rebuildRoutes();motion.bus?.triggerDrop({routeId,label,light,durationMs:840});}catch(e){}};$('chartHero').replaceChildren();$('chartLegend').replaceChildren();$('chartCallouts').replaceChildren();const m=data.matrix,q=data.quadrants,k=data.kpis;
     $('chartTitle').textContent=T(chartTab==='matrix'?'Growth attribution matrix':'Post quality quadrants');$('chartMeta').textContent=T(chartTab==='matrix'?`${M.shiftDay(data.today,-15).slice(5)} → ${data.today.slice(5)}`:T('Last 14 days')+' · '+q.total+' '+T('posts'));
     if(appOnly){box.append(el('div','empty',T('side project account data is not connected yet. X first, side project next.')));$('chartNote').textContent=T('');return}
     const hero=$('chartHero'),leg=$('chartLegend');hero.append(el('span','chart-big',chartTab==='matrix'?`${k.follows==null?'—':'+'+fmt(k.follows)} ${T('Follows')}`:q.total?`${q.q1} / ${countText(q.total, 'post', 'posts')}`:'—'));hero.append(el('span','muted',T(chartTab==='matrix'?'last 7 days':'Last 14 days')));hero.append(el('span','chip hot',chartTab==='matrix'?`${fmt(k.per10k,1)} ${T('Follows / 10K views')} · ${T('Post attribution')}`:`${T('In Q1')} · ${pct(M.ratio(q.q1,q.total))}`));
@@ -1292,7 +1386,7 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
     for(const v of [1,5,20,50,150]){const at=x(v);if(at<L||at>R)continue;svg.append(svgEl('line',{x1:at,x2:at,y1:Tp,y2:B,stroke:v===20?'#A4A8B1':'#F1F1EE','stroke-dasharray':v===20?'4 3':'none'}),svgEl('text',{x:at,y:208,'text-anchor':'middle',fill:v===20?'#151619':'#8E929B','font-size':10},v+'×'))}
     for(const v of [0,.5,1,1.5,2]){const yy=y(v);svg.append(svgEl('line',{x1:L,x2:R,y1:yy,y2:yy,stroke:v===1?'#A4A8B1':'#F1F1EE','stroke-dasharray':v===1?'4 3':'none'}),svgEl('text',{x:L-8,y:yy+3,'text-anchor':'end',fill:'#8E929B','font-size':10},fmt(v,1)+'×'))}
     for(const [tx,ty,anchor,txt,color]of[[L+10,Tp+15,'start','Q2 · saves to amplify','#646973'],[R-10,Tp+15,'end','Q1 · breakout & saves','#9B6179'],[L+10,B-8,'start','Q3 · everyday posts','#8E929B'],[R-10,B-8,'end','Q4 · breakout, few saves','#8E929B']])svg.append(svgEl('text',{x:tx,y:ty,'text-anchor':anchor,fill:color,'font-size':10,'font-weight':600},T(txt)));
-    const rootMax=Math.max(1,...ps.map(p=>p.radius||0));for(const p of ps.slice().sort((a,b)=>(b.follows||0)-(a.follows||0))){const cx=x(p.mult),cy=y(p.saveLike),r=p.radius==null?4:3+p.radius/rootMax*11,g=svgEl('g',{class:'quad-node',style:`--delay:${(['Q1','Q2','Q3','Q4'].indexOf(p.q)*200+ps.indexOf(p)%4*45)}ms`});if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:r+4,class:'q1-pulse-ring'}));if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:r+4,fill:'#F3DFE8',opacity:.75}));const fill=p.q==='Q1'?'#D8A6BC':p.q==='Q2'?(p.saveLike>1.4?'#18191D':p.saveLike>1.2?'#454851':'#70747F'):p.q==='Q4'?'#70747F':p.saveLike>.6?'#A4A8B1':'#C7CAD1';g.append(svgEl('circle',{cx,cy,r,fill:p.follows==null?'#fff':fill,stroke:p.q==='Q4'?'#18191D':p.follows==null?'#70747F':'white','stroke-width':1.8}));if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:2.4,fill:'#18191D'}));g.append(svgEl('circle',{cx,cy,r:Math.max(r,9),fill:'transparent'}));const text=`${p.date} · ${X(p.firstLine||'—')}\n${T('Impressions')} ${fmt(p.impressions)} · ${T('Likes')} ${fmt(p.likes)} · ${T('Saves')} ${fmt(p.bookmarks)} · ${T('Replies')} ${fmt(p.replies)} · ${T('Reposts')} ${fmt(p.reposts)} · ${T('Shares')} ${fmt(p.shares)} · ${T('Profile visits')} ${fmt(p.profileVisits)} · ${T('Follows')} ${fmt(p.follows)} · ${T('Post attribution')}\n${mult(p.mult)} / ${mult(p.saveLike)} · ${T('Followers at posting')} ${fmt(p.followers)} (${p.snapshotDate})${p.fallback?' · '+T('Using latest follower snapshot'):''}`;chartTooltip(box,g,text,p.link);svg.append(g)}
+    const rootMax=Math.max(1,...ps.map(p=>p.radius||0));const qOrder={Q3:0,Q4:1,Q2:2,Q1:3};for(const p of ps.slice().sort((a,b)=>(b.follows||0)-(a.follows||0))){const cx=x(p.mult),cy=y(p.saveLike),r=p.radius==null?4:3+p.radius/rootMax*11,g=svgEl('g',{class:'quad-node',style:`--delay:${((qOrder[p.q]??0)*260+ps.indexOf(p)%4*45)}ms`});if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:r+4,class:'q1-pulse-ring'}));if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:r+4,fill:'#F3DFE8',opacity:.75}));const fill=p.q==='Q1'?'#D8A6BC':p.q==='Q2'?(p.saveLike>1.4?'#18191D':p.saveLike>1.2?'#454851':'#70747F'):p.q==='Q4'?'#70747F':p.saveLike>.6?'#A4A8B1':'#C7CAD1';g.append(svgEl('circle',{cx,cy,r,fill:p.follows==null?'#fff':fill,stroke:p.q==='Q4'?'#18191D':p.follows==null?'#70747F':'white','stroke-width':1.8}));if(p.q==='Q1')g.append(svgEl('circle',{cx,cy,r:2.4,fill:'#18191D'}));g.append(svgEl('circle',{cx,cy,r:Math.max(r,9),fill:'transparent'}));const text=`${p.date} · ${X(p.firstLine||'—')}\n${T('Impressions')} ${fmt(p.impressions)} · ${T('Likes')} ${fmt(p.likes)} · ${T('Saves')} ${fmt(p.bookmarks)} · ${T('Replies')} ${fmt(p.replies)} · ${T('Reposts')} ${fmt(p.reposts)} · ${T('Shares')} ${fmt(p.shares)} · ${T('Profile visits')} ${fmt(p.profileVisits)} · ${T('Follows')} ${fmt(p.follows)} · ${T('Post attribution')}\n${mult(p.mult)} / ${mult(p.saveLike)} · ${T('Followers at posting')} ${fmt(p.followers)} (${p.snapshotDate})${p.fallback?' · '+T('Using latest follower snapshot'):''}`;chartTooltip(box,g,text,p.link);svg.append(g)}
   }
   function findSelected(d){if(!selected)return null;const pools={feed:d._items,decision:d.decisions.filter(passFilter),research:d.research.filter(passFilter),pack:d.packs.filter(passFilter),comment:d.comments.filter(passFilter)};return(pools[selected.kind]||[]).find(c=>c.id===selected.id)||null}
   function extractSections(body){const clean=String(body||'').replace(/\*\*/g,'');const lines=clean.split('\n');let mode='facts',facts=[],red=[],angles=[],logs=[];for(const l of lines){if(/^\s*(?:#{1,6}\s*)?(?:Boundaries|Fact-check boundaries|Avoid|Verification boundaries|Limitations|Risk|Notes|post before)/.test(l))mode='red';else if(/^\s*(?:#{1,6}\s*)?(?:Suggested angles|Angle|Angle|Suggested Angle)/.test(l))mode='angles';else if(/^\s*(?:#{1,6}\s*)?(?:Deduplication|Checks|Log|script-\d)/.test(l))mode='logs';else if(/^\s*(?:#{1,6}\s*)?(?:What happened|Core facts|Post summary|Why now|Suggested format)/.test(l))mode='facts';({facts,red,angles,logs}[mode]).push(l)}return{facts:facts.join('\n').trim(),red:red.join('\n').trim(),angles:angles.join('\n').trim(),logs:logs.join('\n').trim()}}
@@ -1613,14 +1707,11 @@ class SphericalVaultNebula {
     if (st) st.textContent = T(actorName ? `${actorName} -> ${c.label}` : `${c.label} +1`);
     if (pt) pt.textContent = T(`PIPE-0${folderIdx + 1} synced`);
 
-    this.spawnComet(this.CORE, hub, 580);
-    const nbr = this.hubs[(ci + 2) % this.hubs.length];
-    setTimeout(() => this.spawnComet(hub, nbr, 700), 120);
+    // Restrained, refined single-stream pulse (no thick explosion!)
+    this.spawnComet(this.CORE, hub, 720, false);
     const stars = this.particles.filter(p => p.clusterIdx === ci && !p.isHub);
-    for (let s = 0; s < 3; s++) {
-      const target = stars[Math.floor(this._rnd() * Math.min(16, stars.length))];
-      if (target) setTimeout(() => this.spawnComet(hub, target, 460), 150 + s * 95);
-    }
+    const target = stars[Math.floor(this._rnd() * Math.min(16, stars.length))];
+    if (target) setTimeout(() => this.spawnComet(hub, target, 560, true), 260);
   }
 
   _drawPill(x, y, text, color, alpha, scale, emphasized) {
@@ -1668,29 +1759,25 @@ class SphericalVaultNebula {
         ctx.beginPath(); ctx.arc(pr.sx, pr.sy, rad, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Edges. Idle = faint hairline. After a strike: dark gunmetal base + a narrow white glint sliding along (contrast makes it read as chrome)
+      // Clean 1.3px filaments; subtle cool silver sheen when lit (zero lightning/bloom!)
       for (const lk of this.links) {
-        lk.glow = Math.max(0, lk.glow - dt * 0.9);
+        lk.glow = Math.max(0, lk.glow - dt * 0.78);
         const pa = proj[lk.a.idx], pb = proj[lk.b.idx];
         const avgD = (pa.depthAlpha + pb.depthAlpha) * 0.5;
         ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy);
         if (lk.glow > 0.03) {
-          ctx.strokeStyle = `rgba(14, 16, 20, ${(0.9 * avgD).toFixed(3)})`;
-          ctx.lineWidth = 3.2; ctx.stroke();
-          const s = Math.min(0.92, Math.max(0.08, 1 - lk.glow));
-          const g = ctx.createLinearGradient(pa.sx, pa.sy, pb.sx, pb.sy);
-          const k = lk.glow * avgD;
-          g.addColorStop(0, `rgba(70, 80, 96, ${(0.5 * k).toFixed(3)})`);
-          g.addColorStop(Math.max(0, s - 0.08), `rgba(120, 134, 156, ${(0.7 * k).toFixed(3)})`);
-          g.addColorStop(s, `rgba(255, 255, 255, ${Math.min(1, 1.1 * k).toFixed(3)})`);
-          g.addColorStop(Math.min(1, s + 0.06), `rgba(40, 46, 56, ${(0.8 * k).toFixed(3)})`);
-          g.addColorStop(1, `rgba(150, 166, 190, ${(0.55 * k).toFixed(3)})`);
-          ctx.save(); ctx.globalCompositeOperation = "lighter";
-          ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+          const lg = ctx.createLinearGradient(pa.sx, pa.sy, pb.sx, pb.sy);
+          const k = Math.min(0.42, 0.10 + lk.glow * 0.30) * avgD;
+          lg.addColorStop(0.0, `rgba(98, 110, 128, ${(k * 0.85).toFixed(3)})`);
+          lg.addColorStop(0.5, `rgba(182, 194, 210, ${(k * 1.15).toFixed(3)})`);
+          lg.addColorStop(1.0, `rgba(122, 134, 152, ${(k * 0.90).toFixed(3)})`);
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = 1.3 + lk.glow * 0.55;
         } else {
           ctx.strokeStyle = `rgba(164, 174, 188, ${(0.10 * avgD).toFixed(3)})`;
-          ctx.lineWidth = 1.3; ctx.stroke();
+          ctx.lineWidth = 1.3;
         }
+        ctx.stroke();
       }
 
       // Depth-sorted translucent solid dots (NO per-dot shadow halos, +20% transparency)
@@ -1700,7 +1787,7 @@ class SphericalVaultNebula {
         const p = item.p;
         p.glow = Math.max(0, p.glow - dt * 0.55);
         const tw = p.twinkle ? (0.86 + 0.14 * Math.sin(tSec * 2.1 + p.twinkle)) : 1;
-        const rad = Math.max(0.8, (p.r + p.glow * 1.1) * item.scale);
+        const rad = Math.max(0.8, (p.r + p.glow * 0.9) * item.scale);
         if (p.isCore) {
           ctx.fillStyle = "rgba(119, 110, 158, 0.78)";
           ctx.beginPath(); ctx.arc(item.sx, item.sy, 7.6 * item.scale, 0, Math.PI * 2); ctx.fill();
@@ -1708,114 +1795,58 @@ class SphericalVaultNebula {
           ctx.beginPath(); ctx.arc(item.sx, item.sy, 2.4 * item.scale, 0, Math.PI * 2); ctx.fill();
           continue;
         }
-        const a = Math.min(0.78, (0.65 * tw + p.glow * 0.14) * item.depthAlpha);
-        ctx.fillStyle = p.glow > 0.5 ? `rgba(236, 242, 252, ${Math.min(1, a + 0.3).toFixed(3)})` : this._hexRgba(p.color, a);
+        const a = Math.min(0.78, (0.65 * tw + p.glow * 0.12) * item.depthAlpha);
+        ctx.fillStyle = p.glow > 0.55 ? `rgba(176, 188, 204, ${a.toFixed(3)})` : this._hexRgba(p.color, a);
         ctx.beginPath(); ctx.arc(item.sx, item.sy, rad, 0, Math.PI * 2); ctx.fill();
       }
 
-      // SILVER LIGHTNING: jagged bolt re-forked every 45ms. Dark shadow band, cool bloom, chrome core ending in pure white, star head.
+      // REFINED STRAIGHT BRUSHED-SILVER FILAMENT PULSES (thin, calm, metallic — NO jagged lightning, NO white flash, NO bloom!)
       for (let i = this.comets.length - 1; i >= 0; i--) {
         const cm = this.comets[i];
         const t = (now - cm.start) / cm.dur;
         if (t >= 1) {
           if (!cm.arrived) {
             cm.arrived = true;
-            cm.to.glow = 1;
-            this.flashes.push({ node: cm.to, start: now, dur: 520, soft: cm.soft });
-            this.links.forEach(lk => { if (lk.a === cm.to || lk.b === cm.to) lk.glow = cm.soft ? 0.6 : 1; });
+            cm.to.glow = 0.72;
+            this.flashes.push({ node: cm.to, start: now, dur: 640, soft: cm.soft });
+            this.links.forEach(lk => { if (lk.a === cm.to || lk.b === cm.to) lk.glow = cm.soft ? 0.45 : 0.72; });
           }
           this.comets.splice(i, 1); continue;
         }
-        const e = 1 - Math.pow(1 - t, 2.2);
-        const tailT = Math.max(0, e - 0.55);
-        const P = (u) => this._project(cm.from.x + (cm.to.x - cm.from.x) * u, cm.from.y + (cm.to.y - cm.from.y) * u, cm.from.z + (cm.to.z - cm.from.z) * u);
-        const ph = P(e), pt = P(tailT);
-        const dx = ph.sx - pt.sx, dy = ph.sy - pt.sy;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len, ny = dx / len;
-        const seed = (cm.seed + Math.floor(now / 45) * 7919) % 100000;
-        const r = (n) => { const v = Math.sin(seed + n * 12.9898) * 43758.5453; return v - Math.floor(v); };
-        const N = 8, amp = Math.min(9, len * 0.09) * ph.scale;
-        const pts = [];
-        for (let k = 0; k <= N; k++) {
-          const u = k / N;
-          const off = (k === 0 || k === N) ? 0 : (r(k) - 0.5) * 2 * amp * Math.sin(Math.PI * u);
-          pts.push([pt.sx + dx * u + nx * off, pt.sy + dy * u + ny * off]);
-        }
-        const path = (ox = 0, oy = 0) => { ctx.beginPath(); ctx.moveTo(pts[0][0] + ox, pts[0][1] + oy); for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0] + ox, pts[k][1] + oy); };
-        const da = ph.depthAlpha * (cm.soft ? 0.7 : 1);
-        const flick = 0.78 + 0.22 * r(99);
-        ctx.save();
-        ctx.lineCap = "round"; ctx.lineJoin = "round";
-        path(); ctx.strokeStyle = `rgba(8, 9, 12, ${(0.85 * da).toFixed(3)})`; ctx.lineWidth = Math.max(3.5, 6 * ph.scale); ctx.stroke();
-        ctx.globalCompositeOperation = "lighter";
-        path(); ctx.shadowColor = `rgba(170, 205, 255, ${(0.9 * da).toFixed(3)})`; ctx.shadowBlur = 16 * ph.scale;
-        ctx.strokeStyle = `rgba(120, 150, 200, ${(0.45 * da * flick).toFixed(3)})`; ctx.lineWidth = Math.max(2.2, 3.4 * ph.scale); ctx.stroke();
-        ctx.shadowBlur = 0;
+        const tailT = Math.max(0, t - 0.30);
+        const ph = this._project(cm.from.x + (cm.to.x - cm.from.x) * t, cm.from.y + (cm.to.y - cm.from.y) * t, cm.from.z + (cm.to.z - cm.from.z) * t);
+        const pt = this._project(cm.from.x + (cm.to.x - cm.from.x) * tailT, cm.from.y + (cm.to.y - cm.from.y) * tailT, cm.from.z + (cm.to.z - cm.from.z) * tailT);
+        const da = ph.depthAlpha * (cm.soft ? 0.65 : 0.92);
+
         const g = ctx.createLinearGradient(pt.sx, pt.sy, ph.sx, ph.sy);
-        g.addColorStop(0.00, "rgba(90, 100, 118, 0)");
-        g.addColorStop(0.30, `rgba(120, 132, 152, ${(0.6 * da).toFixed(3)})`);
-        g.addColorStop(0.48, `rgba(245, 248, 255, ${(0.95 * da * flick).toFixed(3)})`);
-        g.addColorStop(0.58, `rgba(70, 80, 96, ${(0.7 * da).toFixed(3)})`);
-        g.addColorStop(0.80, `rgba(200, 214, 232, ${(0.9 * da).toFixed(3)})`);
-        g.addColorStop(1.00, `rgba(255, 255, 255, ${da.toFixed(3)})`);
-        path(); ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.3, 1.9 * ph.scale); ctx.stroke();
-        path(nx * 1.1, ny * 1.1); ctx.strokeStyle = `rgba(110, 190, 255, ${(0.28 * da).toFixed(3)})`; ctx.lineWidth = 0.8; ctx.stroke();
-        const hr = Math.max(3, 4.5 * ph.scale);
-        const hg = ctx.createRadialGradient(ph.sx, ph.sy, 0, ph.sx, ph.sy, hr * 2.6);
-        hg.addColorStop(0, `rgba(255, 255, 255, ${da.toFixed(3)})`);
-        hg.addColorStop(0.25, `rgba(225, 236, 255, ${(0.85 * da).toFixed(3)})`);
-        hg.addColorStop(1, "rgba(120, 150, 200, 0)");
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(ph.sx, ph.sy, hr * 2.6, 0, Math.PI * 2); ctx.fill();
-        if (!cm.soft) {
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.75 * da * flick).toFixed(3)})`; ctx.lineWidth = 1;
-          const fl = hr * 3.4;
-          ctx.beginPath(); ctx.moveTo(ph.sx - fl, ph.sy); ctx.lineTo(ph.sx + fl, ph.sy); ctx.moveTo(ph.sx, ph.sy - fl * 0.6); ctx.lineTo(ph.sx, ph.sy + fl * 0.6); ctx.stroke();
-        }
+        g.addColorStop(0.00, "rgba(96, 108, 126, 0)");
+        g.addColorStop(0.45, `rgba(142, 154, 172, ${(0.52 * da).toFixed(3)})`);
+        g.addColorStop(0.75, `rgba(196, 206, 220, ${(0.78 * da).toFixed(3)})`);
+        g.addColorStop(0.90, `rgba(128, 140, 158, ${(0.64 * da).toFixed(3)})`);
+        g.addColorStop(1.00, `rgba(214, 222, 234, ${(0.84 * da).toFixed(3)})`);
+
+        ctx.save();
+        ctx.strokeStyle = g;
+        ctx.lineWidth = Math.max(1.2, (cm.soft ? 1.4 : 1.8) * ph.scale);
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.lineTo(ph.sx, ph.sy); ctx.stroke();
+
+        ctx.fillStyle = `rgba(206, 214, 226, ${(0.84 * da).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(ph.sx, ph.sy, Math.max(1.4, 1.9 * ph.scale), 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // Impact: 90ms white-hot flash, then a banded chrome ring
+      // Subtle thin metallic silver ring on arrival
       for (let i = this.flashes.length - 1; i >= 0; i--) {
         const fl = this.flashes[i];
         const p = (now - fl.start) / fl.dur;
         if (p >= 1) { this.flashes.splice(i, 1); continue; }
         const pr = proj[fl.node.idx];
-        ctx.save(); ctx.globalCompositeOperation = "lighter";
-        const ms = now - fl.start;
-        if (ms < 90 && !fl.soft) {
-          const fr = (14 + ms * 0.12) * pr.scale;
-          const fg = ctx.createRadialGradient(pr.sx, pr.sy, 0, pr.sx, pr.sy, fr);
-          fg.addColorStop(0, `rgba(255,255,255,${pr.depthAlpha.toFixed(3)})`);
-          fg.addColorStop(0.35, `rgba(210,228,255,${(0.6 * pr.depthAlpha).toFixed(3)})`);
-          fg.addColorStop(1, "rgba(120,150,200,0)");
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(pr.sx, pr.sy, fr, 0, Math.PI * 2); ctx.fill();
-        }
-        const rr = (6 + Math.pow(p, 0.6) * 30) * pr.scale;
-        const fa = (1 - p) * pr.depthAlpha * (fl.soft ? 0.6 : 1);
-        const rg = ctx.createLinearGradient(pr.sx - rr, pr.sy - rr, pr.sx + rr, pr.sy + rr);
-        rg.addColorStop(0, `rgba(60, 70, 86, ${(0.6 * fa).toFixed(3)})`);
-        rg.addColorStop(0.42, `rgba(255, 255, 255, ${fa.toFixed(3)})`);
-        rg.addColorStop(0.55, `rgba(40, 46, 58, ${(0.5 * fa).toFixed(3)})`);
-        rg.addColorStop(1, `rgba(190, 206, 228, ${(0.8 * fa).toFixed(3)})`);
+        const rr = (4 + p * 18) * pr.scale;
+        const fa = (1 - p) * 0.38 * pr.depthAlpha * (fl.soft ? 0.65 : 1);
         ctx.beginPath(); ctx.arc(pr.sx, pr.sy, rr, 0, Math.PI * 2);
-        ctx.strokeStyle = rg; ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.restore();
-      }
-
-      // NEBULA BLOOM: extract bright parts -> quarter-res two-radius blur -> add back on top (labels stay crisp, drawn after)
-      if (this.bloom !== false) {
-        if (!this._bc) { this._bc = document.createElement("canvas"); this._bx = this._bc.getContext("2d"); this._bc2 = document.createElement("canvas"); this._bx2 = this._bc2.getContext("2d"); }
-        const cv = this.canvas, bw = Math.max(1, cv.width >> 2), bh = Math.max(1, cv.height >> 2), dpr = window.devicePixelRatio || 1;
-        if (this._bc.width !== bw || this._bc.height !== bh) { this._bc.width = this._bc2.width = bw; this._bc.height = this._bc2.height = bh; }
-        this._bx.globalCompositeOperation = "copy"; this._bx.filter = "brightness(0.8) contrast(2.8)"; this._bx.drawImage(cv, 0, 0, bw, bh);
-        this._bx2.globalCompositeOperation = "copy";
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter";
-        this._bx2.filter = `blur(${2 * dpr}px)`; this._bx2.drawImage(this._bc, 0, 0);
-        ctx.globalAlpha = 0.45; ctx.drawImage(this._bc2, 0, 0, cv.width, cv.height);
-        this._bx2.filter = `blur(${6 * dpr}px)`; this._bx2.drawImage(this._bc, 0, 0);
-        ctx.globalAlpha = 0.32; ctx.drawImage(this._bc2, 0, 0, cv.width, cv.height);
-        ctx.restore();
+        ctx.strokeStyle = `rgba(174, 184, 198, ${fa.toFixed(3)})`;
+        ctx.lineWidth = 1.1; ctx.stroke();
       }
 
       // Depth-sorted clean cluster pills
