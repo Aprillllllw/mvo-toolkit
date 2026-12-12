@@ -8,7 +8,7 @@ All examples below use made-up numbers.
 
 The dashboard reads three tables.
 
-**1. Daily table (one row per day).** Keep posts and replies apart.
+**Table 1: Daily table (one row per day).** Keep posts and replies apart.
 
 | Field | Where it comes from |
 |---|---|
@@ -16,7 +16,7 @@ The dashboard reads three tables.
 | Follows from posts, follows from replies | X analytics |
 | Profile visits from posts, from replies | X analytics |
 
-**2. Post table (one row per original post).**
+**Table 2: Post table (one row per original post).**
 
 | Field | Where it comes from |
 |---|---|
@@ -25,7 +25,7 @@ The dashboard reads three tables.
 | Follows, profile visits | X analytics, post detail |
 | Detail expands (times people opened the post's details) | X analytics, post detail |
 
-**3. Follower snapshots (one number per day).** Your total followers, written down at the same time each day.
+**Table 3: Follower snapshots (one number per day).** Your total followers, written down at the same time each day.
 
 How to get it:
 - X analytics (Premium) shows the post fields. Check whether your plan lets you export them. If not, a screenshot works. Most AI tools can read the numbers from it.
