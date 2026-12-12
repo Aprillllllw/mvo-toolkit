@@ -195,6 +195,26 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.q1-pulse-ring{opacity:.35}}
 
 </style>
+<style id="vault-nebula-style">
+.vb-card .card-head{margin-bottom:9px}
+.right-stage{position:relative;width:100%;flex:1;min-height:300px}
+.right-layer{position:absolute;inset:0;transition:opacity 260ms cubic-bezier(.65,0,.35,1);display:flex;flex-direction:column}
+.right-layer.is-hidden{opacity:0;pointer-events:none}
+.right-layer.is-active{opacity:1;pointer-events:auto}
+.right-layer .hot-list{min-height:0}
+.nebula-shell{position:relative;width:100%;height:100%;background:#101012;border-radius:10px;border:1px solid #1E2025;overflow:hidden}
+.nebula-shell.nb-full{position:fixed;inset:28px 28px 28px 86px;z-index:60;height:auto;width:auto;border-radius:16px;box-shadow:0 30px 80px #0007}
+.nb-backdrop{position:fixed;inset:0;z-index:59;background:#0d0d0f99;backdrop-filter:blur(3px)}
+.nebula-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.nebula-canvas:active{cursor:grabbing}
+.nb-hud-tl{position:absolute;top:9px;left:10px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:rgba(16,16,18,.78);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(6px);padding:3.5px 9px;border-radius:999px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.8px;color:#C5CBD4;pointer-events:none;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-dot{width:6px;height:6px;border-radius:50%;background:#A6B0BE;flex-shrink:0}
+.nb-hud-tr{position:absolute;top:9px;right:10px;z-index:5;display:inline-flex;gap:5px}
+.nb-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#E8ECF2;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.8px;font-weight:650;padding:3.5px 8px;border-radius:7px;cursor:pointer;backdrop-filter:blur(6px)}
+.nb-btn.primary{background:#FFFFFF;color:#101012;border-color:#FFFFFF}
+.nb-hud-bl{position:absolute;bottom:8px;left:10px;z-index:4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;color:rgba(184,192,204,.65);pointer-events:none}
+.nb-hud-br{position:absolute;bottom:8px;right:10px;z-index:4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;color:rgba(184,192,204,.72);background:rgba(16,16,18,.72);border:1px solid rgba(255,255,255,.08);padding:2px 7px;border-radius:999px;pointer-events:none}
+</style>
 </head>
 <body>
 <div style="padding:7px 16px 7px 64px;border-bottom:1px solid var(--line);font-size:11px;text-align:center">Demo with sample data. Clicks are not saved. Get the toolkit: <a href="https://github.com/Aprillllllw/mvo-toolkit" target="_blank" rel="noopener noreferrer">github.com/Aprillllllw/mvo-toolkit</a></div>
@@ -216,7 +236,7 @@
 <div id="overview">
 <div class="kpi-group-bar"><span data-t>01 / X 常规盘面 · 7D</span><span data-t>02 / 内容增长诊断 · 转化与命中率</span></div><div class="kpis" id="kpis"></div>
 <div class="mid-grid"><section class="card" id="growthPanel"><div class="card-head"><div class="card-title-row"><h2 id="chartTitle"></h2><span class="muted" id="chartMeta"></span></div><div class="seg mini-tabs" id="chartTabs" aria-label="增长图表" data-ta><button data-chart="matrix" aria-pressed="true" data-t>像素矩阵 · 曝光×涨粉</button><button data-chart="quadrant" aria-pressed="false" data-t>单帖四象限 · 藏赞×20×</button></div></div><div class="chart-meta"><div class="chart-hero-stat" id="chartHero"></div><div class="chart-legend" id="chartLegend"></div></div><div class="chart-callouts" id="chartCallouts"></div><div class="chart" id="chart"></div><div class="chart-note" id="chartNote"></div></section>
-<section class="card"><div class="card-head"><div class="card-title-row"><h2 data-t>今日可执行热点</h2><span class="chip hot" id="hotCount"></span></div><button class="btn" id="goFeed" data-t>看全部</button></div><div class="hot-list" id="hotList"></div></section></div>
+<section class="card vb-card"><div class="card-head"><div class="card-title-row"><div class="seg mini-tabs" id="vbTabs"><button id="vbTabNebula" aria-pressed="true">✦ Vault Brain</button><button id="vbTabNews" aria-pressed="false" data-t>今日可执行热点</button></div><span class="chip hot" id="hotCount"></span></div><button class="btn" id="goFeed" data-t>看全部</button></div><div class="right-stage"><div class="right-layer is-active" id="vbLayerNebula"><div class="nebula-shell" id="nebula-shell"><canvas class="nebula-canvas" id="nebula-canvas" aria-label="Vault Brain 3D"></canvas><div class="nb-hud-tl"><span class="nb-dot" id="nb-dot"></span><span id="nb-status">Vault synced</span></div><div class="nb-hud-tr"><button class="nb-btn" id="nb-spin-btn">Pause</button><button class="nb-btn primary" id="nb-expand-btn">Expand ↗</button></div><div class="nb-hud-bl" id="nb-deg">000° · drag 360°</div><div class="nb-hud-br" id="nb-pipe-tag">6 folders synced</div></div></div><div class="right-layer is-hidden" id="vbLayerNews"><div class="hot-list" id="hotList"></div></div></div></section></div>
 <div class="bot-grid"><section class="card"><div class="card-head"><div class="card-title-row"><h2 data-t>内容流水线 · 协同看板</h2><span class="muted" data-t>点击直达工作台</span></div><button class="btn" id="goWorkbench" data-t>进入工作台 →</button></div><div class="pipe-stage" id="pipeStage"><div class="pipe-toolbar"><div class="bot-roster" id="agents"></div><div class="quota-mini"><span data-t>今日配额</span><div class="tick-bar" id="quotaTicks"></div><span id="quotaCount"></span></div></div><div class="folder-grid" id="pipe"></div></div></section>
 <section class="card"><div class="card-head"><div class="card-title-row"><h2 data-t>可追评论</h2><span class="chip hot" id="chaseCommentCount"></span></div><span><button class="btn" id="targetListButton" data-t>名单</button> <span class="muted" data-t>Scout 追踪新帖</span></span></div><div id="chaseComments"></div></section></div></div>
 <div id="workbench" hidden><div class="work-grid">
@@ -459,6 +479,7 @@ class PcbPipelineMotion {
   }
 
   _flashFolder(folderIdx) {
+    try { window.__vaultNebula?.pulseFolder(folderIdx); } catch (e) {}
     const node = this.folderNodes[folderIdx];
     if (!node) return;
     node.classList.add("receiving");
@@ -1585,6 +1606,423 @@ const hooks=pickHooks(c,{...d,validHooks:validHooks(d)});const strip=el('section
   start();
 })();
 
+</script>
+<script id="vault-nebula">
+class SphericalVaultNebula {
+  constructor(shellEl, canvasEl) {
+    this.shell = shellEl;
+    this.canvas = canvasEl;
+    this.ctx = canvasEl.getContext("2d");
+    this.active = true;
+    this.autoSpin = true;
+    this.rotY = 0.44;
+    this.rotX = 0.24;
+    this.isDragging = false;
+    this.lastMX = 0;
+    this.lastMY = 0;
+    this.SILVER_PULSE = "#A6B0BE";
+
+    // Exact approved low-saturation matte ink palette, spherical 3D positions
+    this.CLUSTERS = [
+      { pipe: 0, id: "signals",   label: "News",      color: "#6E7D44", pos: [-112,  56,  72] },
+      { pipe: 1, id: "viral",     label: "Trends",    color: "#A6893A", pos: [-102, -52, -78] },
+      { pipe: 2, id: "skills",    label: "Decisions", color: "#776E9E", pos: [ -14,  82, -88] },
+      { pipe: 3, id: "articles",  label: "Briefs",    color: "#9E5A78", pos: [  98, -58,  68] },
+      { pipe: 4, id: "reviews",   label: "Posted",    color: "#4E7496", pos: [ 116,  42,  66] },
+      { pipe: 5, id: "onepagers", label: "20x Hooks", color: "#4A8580", pos: [  78, -28, -98] }
+    ];
+
+    this._seed = 88213;
+    this.particles = [];
+    this.links = [];
+    this.comets = [];
+    this.flashes = [];
+    this.activeClusterIdx = 2;
+
+    this._buildSphere();
+    this._bindEvents();
+    this._resize();
+    new ResizeObserver(() => this._resize()).observe(this.shell);
+
+    this._lastFrame = performance.now();
+    this._render = this._render.bind(this);
+    requestAnimationFrame(this._render);
+  }
+
+  _rnd() {
+    this._seed = (this._seed * 1664525 + 1013904223) % 4294967296;
+    return this._seed / 4294967296;
+  }
+  _randNorm() {
+    return (this._rnd() + this._rnd() + this._rnd() - 1.5) * 1.15;
+  }
+  _hexRgba(hex, a) {
+    const h = hex.replace("#", "");
+    return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a.toFixed(3)})`;
+  }
+
+  _buildSphere() {
+    this.CORE = { idx: 0, x: 0, y: 0, z: 0, r: 7.2, color: "#8B7EC8", isCore: true, glow: 0.3 };
+    this.particles.push(this.CORE);
+
+    this.hubs = this.CLUSTERS.map((c, ci) => {
+      const h = { idx: this.particles.length, x: c.pos[0], y: c.pos[1], z: c.pos[2], r: 3.6, color: c.color, isHub: true, label: c.label, clusterIdx: ci, glow: 0.25 };
+      this.particles.push(h);
+      this.links.push({ a: this.CORE, b: h, glow: 0 });
+      return h;
+    });
+
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3],[1,4],[2,5]].forEach(([i, j]) => {
+      this.links.push({ a: this.hubs[i], b: this.hubs[j], glow: 0 });
+    });
+
+    this.CLUSTERS.forEach((c, ci) => {
+      const hub = this.hubs[ci];
+      const list = [];
+      for (let k = 0; k < 38; k++) {
+        const sp = k < 20 ? 38 : 66;
+        const p = {
+          idx: this.particles.length,
+          x: hub.x + this._randNorm() * sp,
+          y: hub.y + this._randNorm() * sp * 0.85,
+          z: hub.z + this._randNorm() * sp,
+          r: k < 9 ? (1.8 + this._rnd() * 1.2) : (0.85 + this._rnd() * 1.1),
+          color: c.color, clusterIdx: ci, glow: 0, twinkle: this._rnd() * Math.PI * 2
+        };
+        this.particles.push(p);
+        list.push(p);
+        if (k < 18) this.links.push({ a: hub, b: p, glow: 0 });
+        else if (this._rnd() < 0.5 && list.length > 2) {
+          this.links.push({ a: list[Math.floor(this._rnd() * (list.length - 1))], b: p, glow: 0 });
+        }
+      }
+    });
+
+    for (let k = 0; k < 32; k++) {
+      const th = this._rnd() * Math.PI * 2;
+      const ph = Math.acos(2 * this._rnd() - 1);
+      const rad = 128 + this._rnd() * 48;
+      const c = this.CLUSTERS[k % this.CLUSTERS.length];
+      this.particles.push({
+        idx: this.particles.length,
+        x: rad * Math.sin(ph) * Math.cos(th),
+        y: rad * Math.cos(ph) * 0.78,
+        z: rad * Math.sin(ph) * Math.sin(th),
+        r: 0.8 + this._rnd() * 0.85,
+        color: c.color, clusterIdx: k % this.CLUSTERS.length, glow: 0, twinkle: this._rnd() * Math.PI * 2
+      });
+    }
+  }
+
+  _bindEvents() {
+    this.canvas.addEventListener("mousedown", e => { this.isDragging = true; this.lastMX = e.clientX; this.lastMY = e.clientY; });
+    window.addEventListener("mousemove", e => {
+      if (!this.isDragging) return;
+      this.rotY += (e.clientX - this.lastMX) * 0.007;
+      this.rotX = Math.max(-0.85, Math.min(0.85, this.rotX + (e.clientY - this.lastMY) * 0.006));
+      this.lastMX = e.clientX; this.lastMY = e.clientY;
+    });
+    window.addEventListener("mouseup", () => { this.isDragging = false; });
+  }
+
+  _resize() {
+    const r = this.shell.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    this.cw = r.width; this.ch = r.height;
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = Math.round(this.cw * dpr);
+    this.canvas.height = Math.round(this.ch * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  _project(x, y, z) {
+    const cy = Math.cos(this.rotY), sy = Math.sin(this.rotY);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const cx = Math.cos(this.rotX), sx = Math.sin(this.rotX);
+    const y2 = y * cx - z1 * sx;
+    const z2 = y * sx + z1 * cx;
+
+    const fov = Math.min(this.cw, this.ch) * (this.fovK || 1.3) * Math.min(1, this.cw / 1.15 / Math.max(1, Math.min(this.cw, this.ch)));
+    const camZ = 420;
+    const scale = fov / (camZ + z2);
+    return {
+      sx: this.cw * 0.50 + x1 * scale * 1.15,
+      sy: this.ch * 0.52 + y2 * scale,
+      z: z2, scale,
+      depthAlpha: Math.max(0.18, Math.min(1.0, (scale - 0.52) * 1.2))
+    };
+  }
+
+  spawnComet(from, to, dur = 680, soft = false) {
+    if (!this.active || !this.shell.getClientRects().length) return;
+    this.comets.push({ from, to, soft, seed: Math.floor(this._rnd() * 100000), start: performance.now(), dur: dur + this._rnd() * 220, arrived: false });
+  }
+
+  pulseFolder(folderIdx, actorName) {
+    if (!this.active || !this.shell.getClientRects().length) return;
+    const ci = folderIdx % this.hubs.length;
+    const hub = this.hubs[ci];
+    const c = this.CLUSTERS[ci];
+    this.activeClusterIdx = ci;
+    hub.glow = 0.95;
+
+    const dot = document.getElementById("nb-dot");
+    const st = document.getElementById("nb-status");
+    const pt = document.getElementById("nb-pipe-tag");
+    if (dot) dot.style.background = c.color;
+    if (st) st.textContent = actorName ? `${actorName} -> ${c.label}` : `${c.label} +1`;
+    if (pt) pt.textContent = `PIPE-0${folderIdx + 1} synced`;
+
+    this.spawnComet(this.CORE, hub, 580);
+    const nbr = this.hubs[(ci + 2) % this.hubs.length];
+    setTimeout(() => this.spawnComet(hub, nbr, 700), 120);
+    const stars = this.particles.filter(p => p.clusterIdx === ci && !p.isHub);
+    for (let s = 0; s < 3; s++) {
+      const target = stars[Math.floor(this._rnd() * Math.min(16, stars.length))];
+      if (target) setTimeout(() => this.spawnComet(hub, target, 460), 150 + s * 95);
+    }
+  }
+
+  _drawPill(x, y, text, color, alpha, scale, emphasized) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const fs = emphasized ? 9.8 : Math.max(8.2, Math.min(9.4, 9.0 * scale));
+    ctx.font = `600 ${fs.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 11, ph = fs + 6;
+    ctx.fillStyle = emphasized ? "rgba(16,16,18,0.92)" : "rgba(16,16,18,0.72)";
+    ctx.strokeStyle = this._hexRgba(color, emphasized ? 0.85 : 0.45);
+    ctx.lineWidth = emphasized ? 1.15 : 0.85;
+    ctx.beginPath();
+    ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  _render(now) {
+    const dt = Math.min(0.05, (now - this._lastFrame) / 1000);
+    this._lastFrame = now;
+
+    if (this.active && !document.hidden && this.shell.getClientRects().length > 0 && this.cw && this.ch) {
+      if (this.autoSpin && !this.isDragging) this.rotY = (this.rotY + dt * 0.25) % (Math.PI * 2);
+      const deg = Math.round(((this.rotY * 180 / Math.PI) % 360 + 360) % 360);
+      const degEl = document.getElementById("nb-deg");
+      if (degEl) degEl.textContent = `${String(deg).padStart(3, "0")}° · drag 360°`;
+
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.cw, this.ch);
+      const proj = this.particles.map(p => ({ p, ...this._project(p.x, p.y, p.z) }));
+
+      // Subtle matte mist
+      this.hubs.forEach(hub => {
+        const pr = proj[hub.idx];
+        const rad = (54 + hub.glow * 16) * pr.scale;
+        const g = ctx.createRadialGradient(pr.sx, pr.sy, 2, pr.sx, pr.sy, rad);
+        g.addColorStop(0, this._hexRgba(hub.color, (0.065 + hub.glow * 0.045) * pr.depthAlpha));
+        g.addColorStop(1, "rgba(16,16,18,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(pr.sx, pr.sy, rad, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Edges. Idle = faint hairline. After a strike: dark gunmetal base + a narrow white glint sliding along (contrast makes it read as chrome)
+      for (const lk of this.links) {
+        lk.glow = Math.max(0, lk.glow - dt * 0.9);
+        const pa = proj[lk.a.idx], pb = proj[lk.b.idx];
+        const avgD = (pa.depthAlpha + pb.depthAlpha) * 0.5;
+        ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy);
+        if (lk.glow > 0.03) {
+          ctx.strokeStyle = `rgba(14, 16, 20, ${(0.9 * avgD).toFixed(3)})`;
+          ctx.lineWidth = 3.2; ctx.stroke();
+          const s = Math.min(0.92, Math.max(0.08, 1 - lk.glow));
+          const g = ctx.createLinearGradient(pa.sx, pa.sy, pb.sx, pb.sy);
+          const k = lk.glow * avgD;
+          g.addColorStop(0, `rgba(70, 80, 96, ${(0.5 * k).toFixed(3)})`);
+          g.addColorStop(Math.max(0, s - 0.08), `rgba(120, 134, 156, ${(0.7 * k).toFixed(3)})`);
+          g.addColorStop(s, `rgba(255, 255, 255, ${Math.min(1, 1.1 * k).toFixed(3)})`);
+          g.addColorStop(Math.min(1, s + 0.06), `rgba(40, 46, 56, ${(0.8 * k).toFixed(3)})`);
+          g.addColorStop(1, `rgba(150, 166, 190, ${(0.55 * k).toFixed(3)})`);
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+        } else {
+          ctx.strokeStyle = `rgba(164, 174, 188, ${(0.10 * avgD).toFixed(3)})`;
+          ctx.lineWidth = 1.3; ctx.stroke();
+        }
+      }
+
+      // Depth-sorted translucent solid dots (NO per-dot shadow halos, +20% transparency)
+      const sorted = [...proj].sort((a, b) => b.z - a.z);
+      const tSec = now / 1000;
+      for (const item of sorted) {
+        const p = item.p;
+        p.glow = Math.max(0, p.glow - dt * 0.55);
+        const tw = p.twinkle ? (0.86 + 0.14 * Math.sin(tSec * 2.1 + p.twinkle)) : 1;
+        const rad = Math.max(0.8, (p.r + p.glow * 1.1) * item.scale);
+        if (p.isCore) {
+          ctx.fillStyle = "rgba(119, 110, 158, 0.78)";
+          ctx.beginPath(); ctx.arc(item.sx, item.sy, 7.6 * item.scale, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(210, 218, 228, 0.88)";
+          ctx.beginPath(); ctx.arc(item.sx, item.sy, 2.4 * item.scale, 0, Math.PI * 2); ctx.fill();
+          continue;
+        }
+        const a = Math.min(0.78, (0.65 * tw + p.glow * 0.14) * item.depthAlpha);
+        ctx.fillStyle = p.glow > 0.5 ? `rgba(236, 242, 252, ${Math.min(1, a + 0.3).toFixed(3)})` : this._hexRgba(p.color, a);
+        ctx.beginPath(); ctx.arc(item.sx, item.sy, rad, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // SILVER LIGHTNING: jagged bolt re-forked every 45ms. Dark shadow band, cool bloom, chrome core ending in pure white, star head.
+      for (let i = this.comets.length - 1; i >= 0; i--) {
+        const cm = this.comets[i];
+        const t = (now - cm.start) / cm.dur;
+        if (t >= 1) {
+          if (!cm.arrived) {
+            cm.arrived = true;
+            cm.to.glow = 1;
+            this.flashes.push({ node: cm.to, start: now, dur: 520, soft: cm.soft });
+            this.links.forEach(lk => { if (lk.a === cm.to || lk.b === cm.to) lk.glow = cm.soft ? 0.6 : 1; });
+          }
+          this.comets.splice(i, 1); continue;
+        }
+        const e = 1 - Math.pow(1 - t, 2.2);
+        const tailT = Math.max(0, e - 0.55);
+        const P = (u) => this._project(cm.from.x + (cm.to.x - cm.from.x) * u, cm.from.y + (cm.to.y - cm.from.y) * u, cm.from.z + (cm.to.z - cm.from.z) * u);
+        const ph = P(e), pt = P(tailT);
+        const dx = ph.sx - pt.sx, dy = ph.sy - pt.sy;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const seed = (cm.seed + Math.floor(now / 45) * 7919) % 100000;
+        const r = (n) => { const v = Math.sin(seed + n * 12.9898) * 43758.5453; return v - Math.floor(v); };
+        const N = 8, amp = Math.min(9, len * 0.09) * ph.scale;
+        const pts = [];
+        for (let k = 0; k <= N; k++) {
+          const u = k / N;
+          const off = (k === 0 || k === N) ? 0 : (r(k) - 0.5) * 2 * amp * Math.sin(Math.PI * u);
+          pts.push([pt.sx + dx * u + nx * off, pt.sy + dy * u + ny * off]);
+        }
+        const path = (ox = 0, oy = 0) => { ctx.beginPath(); ctx.moveTo(pts[0][0] + ox, pts[0][1] + oy); for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0] + ox, pts[k][1] + oy); };
+        const da = ph.depthAlpha * (cm.soft ? 0.7 : 1);
+        const flick = 0.78 + 0.22 * r(99);
+        ctx.save();
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        path(); ctx.strokeStyle = `rgba(8, 9, 12, ${(0.85 * da).toFixed(3)})`; ctx.lineWidth = Math.max(3.5, 6 * ph.scale); ctx.stroke();
+        ctx.globalCompositeOperation = "lighter";
+        path(); ctx.shadowColor = `rgba(170, 205, 255, ${(0.9 * da).toFixed(3)})`; ctx.shadowBlur = 16 * ph.scale;
+        ctx.strokeStyle = `rgba(120, 150, 200, ${(0.45 * da * flick).toFixed(3)})`; ctx.lineWidth = Math.max(2.2, 3.4 * ph.scale); ctx.stroke();
+        ctx.shadowBlur = 0;
+        const g = ctx.createLinearGradient(pt.sx, pt.sy, ph.sx, ph.sy);
+        g.addColorStop(0.00, "rgba(90, 100, 118, 0)");
+        g.addColorStop(0.30, `rgba(120, 132, 152, ${(0.6 * da).toFixed(3)})`);
+        g.addColorStop(0.48, `rgba(245, 248, 255, ${(0.95 * da * flick).toFixed(3)})`);
+        g.addColorStop(0.58, `rgba(70, 80, 96, ${(0.7 * da).toFixed(3)})`);
+        g.addColorStop(0.80, `rgba(200, 214, 232, ${(0.9 * da).toFixed(3)})`);
+        g.addColorStop(1.00, `rgba(255, 255, 255, ${da.toFixed(3)})`);
+        path(); ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.3, 1.9 * ph.scale); ctx.stroke();
+        path(nx * 1.1, ny * 1.1); ctx.strokeStyle = `rgba(110, 190, 255, ${(0.28 * da).toFixed(3)})`; ctx.lineWidth = 0.8; ctx.stroke();
+        const hr = Math.max(3, 4.5 * ph.scale);
+        const hg = ctx.createRadialGradient(ph.sx, ph.sy, 0, ph.sx, ph.sy, hr * 2.6);
+        hg.addColorStop(0, `rgba(255, 255, 255, ${da.toFixed(3)})`);
+        hg.addColorStop(0.25, `rgba(225, 236, 255, ${(0.85 * da).toFixed(3)})`);
+        hg.addColorStop(1, "rgba(120, 150, 200, 0)");
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(ph.sx, ph.sy, hr * 2.6, 0, Math.PI * 2); ctx.fill();
+        if (!cm.soft) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.75 * da * flick).toFixed(3)})`; ctx.lineWidth = 1;
+          const fl = hr * 3.4;
+          ctx.beginPath(); ctx.moveTo(ph.sx - fl, ph.sy); ctx.lineTo(ph.sx + fl, ph.sy); ctx.moveTo(ph.sx, ph.sy - fl * 0.6); ctx.lineTo(ph.sx, ph.sy + fl * 0.6); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Impact: 90ms white-hot flash, then a banded chrome ring
+      for (let i = this.flashes.length - 1; i >= 0; i--) {
+        const fl = this.flashes[i];
+        const p = (now - fl.start) / fl.dur;
+        if (p >= 1) { this.flashes.splice(i, 1); continue; }
+        const pr = proj[fl.node.idx];
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const ms = now - fl.start;
+        if (ms < 90 && !fl.soft) {
+          const fr = (14 + ms * 0.12) * pr.scale;
+          const fg = ctx.createRadialGradient(pr.sx, pr.sy, 0, pr.sx, pr.sy, fr);
+          fg.addColorStop(0, `rgba(255,255,255,${pr.depthAlpha.toFixed(3)})`);
+          fg.addColorStop(0.35, `rgba(210,228,255,${(0.6 * pr.depthAlpha).toFixed(3)})`);
+          fg.addColorStop(1, "rgba(120,150,200,0)");
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(pr.sx, pr.sy, fr, 0, Math.PI * 2); ctx.fill();
+        }
+        const rr = (6 + Math.pow(p, 0.6) * 30) * pr.scale;
+        const fa = (1 - p) * pr.depthAlpha * (fl.soft ? 0.6 : 1);
+        const rg = ctx.createLinearGradient(pr.sx - rr, pr.sy - rr, pr.sx + rr, pr.sy + rr);
+        rg.addColorStop(0, `rgba(60, 70, 86, ${(0.6 * fa).toFixed(3)})`);
+        rg.addColorStop(0.42, `rgba(255, 255, 255, ${fa.toFixed(3)})`);
+        rg.addColorStop(0.55, `rgba(40, 46, 58, ${(0.5 * fa).toFixed(3)})`);
+        rg.addColorStop(1, `rgba(190, 206, 228, ${(0.8 * fa).toFixed(3)})`);
+        ctx.beginPath(); ctx.arc(pr.sx, pr.sy, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = rg; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.restore();
+      }
+
+      // Depth-sorted clean cluster pills
+      const sortedHubs = this.hubs.map(h => ({ h, pr: proj[h.idx] })).sort((a, b) => b.pr.z - a.pr.z);
+      sortedHubs.forEach(({ h, pr }) => {
+        const isHot = h.clusterIdx === this.activeClusterIdx || h.glow > 0.35;
+        const alpha = isHot ? Math.max(0.68, pr.depthAlpha) : Math.max(0.24, pr.depthAlpha * 0.65);
+        this._drawPill(pr.sx, pr.sy - 11 * pr.scale, h.label, h.color, alpha, pr.scale, isHot);
+      });
+    }
+    requestAnimationFrame(this._render);
+  }
+}
+
+(function(){
+  const shell = document.getElementById("nebula-shell"), canvas = document.getElementById("nebula-canvas");
+  if (!shell || !canvas) return;
+  const nebula = new SphericalVaultNebula(shell, canvas);
+  window.__vaultNebula = nebula;
+  const spin = document.getElementById("nb-spin-btn");
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)"); let reduced = !!mq?.matches;
+  if (reduced) nebula.autoSpin = false;
+  mq?.addEventListener?.("change", () => { reduced = mq.matches; nebula.autoSpin = !reduced; spin.textContent = nebula.autoSpin ? "Pause" : "Spin"; });
+  spin.textContent = nebula.autoSpin ? "Pause" : "Spin";
+  spin.addEventListener("click", () => { nebula.autoSpin = !nebula.autoSpin; spin.textContent = nebula.autoSpin ? "Pause" : "Spin"; });
+  // quiet ambient sparks between hubs (softer than real pulses)
+  setInterval(() => {
+    if (reduced || !nebula.active || document.hidden || !shell.getClientRects().length) return;
+    const a = nebula.hubs[Math.floor(Math.random() * nebula.hubs.length)];
+    const b = Math.random() < 0.45 ? nebula.CORE : nebula.hubs[Math.floor(Math.random() * nebula.hubs.length)];
+    if (a !== b) nebula.spawnComet(a, b, 640, true);
+  }, 1700);
+  // expand to a large overlay and back
+  const exp = document.getElementById("nb-expand-btn"); let backdrop = null;
+  const setFull = (on) => {
+    shell.classList.toggle("nb-full", on); nebula.fovK = on ? 1.0 : 1.3;
+    exp.textContent = on ? "Close ✕" : "Expand ↗";
+    
+    shell.closest(".right-layer").style.zIndex = on ? "60" : "";
+    if (on) { backdrop = document.createElement("div"); backdrop.className = "nb-backdrop"; backdrop.onclick = () => setFull(false); document.body.appendChild(backdrop); }
+    else { backdrop?.remove(); backdrop = null; }
+    requestAnimationFrame(() => nebula._resize());
+    if (on) exp.focus();
+  };
+  exp.addEventListener("click", () => setFull(!shell.classList.contains("nb-full")));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shell.classList.contains("nb-full")) setFull(false); });
+  // tabs: Vault Brain <-> Actionable today
+  const tN = document.getElementById("vbTabNebula"), tH = document.getElementById("vbTabNews");
+  const lN = document.getElementById("vbLayerNebula"), lH = document.getElementById("vbLayerNews");
+  const show = (neb) => {
+    tN.setAttribute("aria-pressed", String(neb)); tH.setAttribute("aria-pressed", String(!neb));
+    lN.className = "right-layer " + (neb ? "is-active" : "is-hidden");
+    lH.className = "right-layer " + (neb ? "is-hidden" : "is-active");
+    lN.inert = !neb; lH.inert = neb;
+    nebula.active = neb; if (neb) nebula._resize();
+    try { localStorage.setItem("vbTab", neb ? "nebula" : "news"); } catch (e) {}
+  };
+  tN.addEventListener("click", () => show(true)); tH.addEventListener("click", () => show(false));
+  let saved = null; try { saved = localStorage.getItem("vbTab"); } catch (e) {}
+  show(saved !== "news");
+})();
 </script>
 </body>
 </html>
