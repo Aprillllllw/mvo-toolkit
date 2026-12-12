@@ -217,6 +217,7 @@
 </style>
 <style id="chase-fold-style">.chase-toggle{width:100%;margin-top:2px;padding:7px 9px;color:var(--fg-2)}.chase-toggle:hover{color:var(--fg)}</style>
 <style id="kpi-narrow">@media(max-width:1360px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi-sep{display:none}.kpi-group-bar{display:none}}</style>
+<style id="cmt-cap-style">.cmt-capped{overflow:hidden}.cmt-capped #chaseComments{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-6px;padding-right:6px}.cmt-capped .chase-toggle{position:sticky;bottom:0;z-index:2;background:#fff;box-shadow:0 -10px 14px #fff}</style>
 </head>
 <body>
 <div class="titlebar" id="titlebar">Content Hub</div>
@@ -1907,6 +1908,32 @@ class SphericalVaultNebula {
   tN.addEventListener("click", () => show(true)); tH.addEventListener("click", () => show(false));
   let saved = null; try { saved = localStorage.getItem("vbTab"); } catch (e) {}
   show(saved !== "news");
+})();
+</script>
+<script id="cmt-cap">
+(() => {
+  // When "Comments to join" is expanded, keep it the same height it had folded. Extra cards scroll inside.
+  const cs = document.getElementById('chaseComments')?.closest('section');
+  const box = document.getElementById('chaseComments');
+  const ps = document.getElementById('pipeStage')?.closest('section');
+  if (!cs || !box || !ps) return;
+  let base = 0;
+  const sync = () => {
+    if (!cs.offsetParent) return;
+    const side = Math.abs(cs.getBoundingClientRect().top - ps.getBoundingClientRect().top) < 4;
+    const extra = box.querySelector('.chase-extra');
+    const open = side && extra && !extra.hidden;
+    if (!open) {
+      cs.style.height = ''; cs.classList.remove('cmt-capped');
+      base = Math.max(cs.offsetHeight, ps.offsetHeight);
+      return;
+    }
+    cs.style.height = base + 'px'; cs.classList.add('cmt-capped');
+  };
+  new MutationObserver(sync).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!cs.classList.contains('cmt-capped')) sync(); }).observe(ps);
+  window.addEventListener('resize', () => { cs.style.height = ''; cs.classList.remove('cmt-capped'); requestAnimationFrame(sync); });
+  sync();
 })();
 </script>
 </body>
