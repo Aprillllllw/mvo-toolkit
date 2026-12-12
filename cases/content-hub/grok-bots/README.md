@@ -6,6 +6,8 @@ Why Grok: it can search X live, which most other AI tools can't. If you use anot
 
 **One rule above all: the bots never post, reply, like, follow, unfollow or DM.** They give you suggestions. You do every public action by hand.
 
+**Your field, not mine.** Every [bracket], topic, source and account list below is a placeholder. My own field is AI tools and builders. Yours may be fitness, finance or anything else. If an agent sets this up for you, it should interview you first, then replace every bracket, topic, source and account with yours. It never keeps my field as a default.
+
 **Schedules are suggestions, not settings.** The run times and counts below are what I use. Grok usage limits differ by plan, and a full team on these schedules can use up a smaller plan fast. Before any bot goes live, check each schedule against your own needs and plan. Start with fewer runs and add more once you see your usage.
 
 ## How it maps to the toolkit
@@ -133,7 +135,7 @@ You are my event radar. Your job is to catch every event, not to pick my opinion
 
 Every day at [time], scan the past 24 hours in [your field]:
 - Launches, product updates, big open-source repos, funding and company moves, rule or algorithm changes on major platforms, creator economy news, viral campaigns and public failures
-- Sources: official blogs and launch pages, tech news, Hacker News, relevant Reddit boards, Product Hunt, GitHub Trending, and X for heat and first reactions
+- Sources: [the best sources in your field]. In tech that could be official blogs and launch pages, tech news, Hacker News, relevant Reddit boards, Product Hunt and GitHub Trending. Use X for heat and first reactions in any field
 
 Save to /x-team/radar/YYYY-MM-DD_events.md, max 15 items, hottest first:
 - number | category | what happened (facts only, one sentence)

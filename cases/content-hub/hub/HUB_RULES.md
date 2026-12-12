@@ -2,6 +2,8 @@
 
 The one source of truth for every agent. If anyone changes a rule, write it here with the date.
 
+**Setup:** copy this file into the root of your hub folder and fill in every [bracket] with the owner, one question at a time. The dashboard reads sections 2 and 3 to write AI angles for your topics and readers. Left blank, it uses neutral wording.
+
 ## 1. Goal
 The owner only picks ideas and writes. Agents handle everything else and report through files.
 
@@ -9,6 +11,8 @@ The owner only picks ideas and writes. Agents handle everything else and report 
 - Owner: [your handle]
 - Platforms: [X, YouTube, ...]
 - Topics: [AI tools, growth, ...]
+- Readers: [who you write for, and what they want]
+- Voice: [how you sound, e.g. plain, hands-on, no hype]
 - Daily target: [3 posts] (a guide, not a quota)
 - Time zone: the local time zone shared by the writing agents and dashboard device.
 

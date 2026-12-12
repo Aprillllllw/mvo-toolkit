@@ -1089,14 +1089,19 @@ const typeTitle = type => ({'comment to join':'Comments to join','research reque
       const links = (card.sources || []).filter(x => /^https?:/.test(x)).slice(0, 3);
       const libRaw = await readText(`${HUB}/hooks/hook_library.md`) || "";
       const lib = (libRaw.split(/^## /m).find(s => s.startsWith("Pattern ranking")) || "").slice(0, 1500);
+      const rulesRaw = await readText(`${HUB}/HUB_RULES.md`) || "";
+      const rulesPart = (n) => (rulesRaw.split(/^## /m).find(s => s.startsWith(n + ".")) || "").split("\n").slice(1).filter(l => l.trim() && !/\[[^\]]*\]/.test(l)).join("\n").slice(0, 1200);
+      const about = rulesPart("2"), lines = rulesPart("3");
       const prompt =
-        "You help a solo builder decide how to post about a news item on X. Audience: English-speaking indie builders and people who use AI tools every day. Voice: a curious builder who tries things, talks plainly, no hype.\n\n" +
+        "You help a creator decide how to post about a news item on X." +
+        (about ? " Use the owner's own topics, readers and voice from their hub rules:\n<about>\n" + about + "\n</about>\n" : " Audience: people who follow this creator's topics. Voice: plain, hands-on, no hype.\n") +
+        (lines ? "Owner's red lines (never break these):\n<redlines>\n" + lines + "\n</redlines>\n" : "") + "\n" +
         "News card:\n<card>\n" + String(card.body || "").slice(0, 2000) + "\n</card>\nSources: " + (links.join(" ") || "none") + "\n" +
         (note ? "A teammate's notes on why it may be worth posting:\n<notes>\n" + String(note).slice(0, 1500) + "\n</notes>\n" : "") +
         (lib ? "Hook patterns that recently worked for small accounts (borrow the structure only, never copy wording):\n<patterns>\n" + lib + "\n</patterns>\n" : "") +
-        "\nGive exactly 3 clearly different angles (for example: a hands-on test to run, a contrarian take, what it changes for builders, a question to ask the audience). For each:\n" +
+        "\nGive exactly 3 clearly different angles (for example: a hands-on test to run, a contrarian take, what it changes for these readers, a question to ask the audience). For each:\n" +
         "- angle: the angle, one short sentence in English.\n" +
-        "- hook_en: the post's first line in English, under 20 words, that makes a builder stop scrolling. Clear first, curious second.\n" +
+        "- hook_en: the post's first line in English, under 20 words, that makes these readers stop scrolling. Clear first, curious second.\n" +
         "- why: one short sentence in English on why this angle fits this news.\n\n" +
         "Rules: use only facts in the card and notes. Never invent numbers, quotes or results, and never claim the poster already tried or built something. No politics. No medical dosing or health claims. No hashtags, no emojis, no hype phrases like \"game-changer\", \"here's the thing\", \"let that sink in\", \"unlock\". Do not write the full post.\n" +
         "Return only JSON: {\"angles\":[{\"angle\":\"\",\"hook_en\":\"\",\"why\":\"\"}]}";
