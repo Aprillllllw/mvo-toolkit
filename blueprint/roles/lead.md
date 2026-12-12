@@ -4,7 +4,7 @@
 
 **Best fit:** the tool that reads carefully and follows long rules well.
 
-**Runs:** once a day, plus whenever the owner opens a session.
+**Runs (suggested, set your own):** once a day, plus whenever the owner opens a session.
 
 **Reads:** every folder in shared memory.
 

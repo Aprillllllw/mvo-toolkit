@@ -33,7 +33,7 @@ Nobody talks to you except the Editor. Everyone else writes to the shared folder
 
 ## A real 24-hour run
 
-Times are an example. Use your own time zone.
+Times are an example. Use your own time zone. These are my run times and counts, not defaults. Pick yours based on what you need and how much AI usage your plan gives you. Fewer runs is fine. If an agent sets this up for you, it should ask you before it schedules anything.
 
 | Time | Who | What lands in the folder |
 |---|---|---|

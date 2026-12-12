@@ -4,7 +4,7 @@
 
 **Why not an AI:** it's cheap, it never makes things up, and it never gets tired.
 
-**Runs:** every 30 minutes or so.
+**Runs (suggested, set your own):** every 30 minutes or so.
 
 **Writes:** `inbox/YYYY-MM-DD_script.md`: one card per new item (title, link, time, source).
 

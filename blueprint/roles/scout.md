@@ -4,7 +4,7 @@
 
 **Best fit:** the tool with the best real-time view of where your signals live.
 
-**Runs:** hourly or every few hours.
+**Runs (suggested, set your own):** hourly or every few hours.
 
 **Writes:** `inbox/YYYY-MM-DD_scout.md`: one card per signal (what happened, time, source link, tag). On the ones worth acting on, add `worth acting on` and 2–3 options.
 

@@ -6,6 +6,8 @@ Why Grok: it can search X live, which most other AI tools can't. If you use anot
 
 **One rule above all: the bots never post, reply, like, follow, unfollow or DM.** They give you suggestions. You do every public action by hand.
 
+**Schedules are suggestions, not settings.** The run times and counts below are what I use. Grok usage limits differ by plan, and a full team on these schedules can use up a smaller plan fast. Before any bot goes live, check each schedule against your own needs and plan. Start with fewer runs and add more once you see your usage.
+
 ## How it maps to the toolkit
 
 | Bot | MVO role | Writes to |
@@ -26,7 +28,7 @@ You are my X growth Chief of Staff. Set up the team below. After each step, tell
 
 1. Create a folder /x-team/ with these subfolders: radar/, angles/, engage/, data/daily/, data/weekly/, data/tests/, ideas/, daily-brief/.
 2. I will send you brief.md (who I am, my red lines, my voice), accounts.md (accounts I learn from) and x_metrics.md (how my numbers are defined). Save all three in /x-team/. Every bot reads brief.md before each run.
-3. I will send you one description per bot. Create each bot, give it its description word for word, and set its schedule.
+3. I will send you one description per bot. Create each bot and give it its description word for word. The schedules in each description are only suggestions. Before you set any schedule, show me each bot's suggested times and run count, ask how often I want it to run, and remind me that more runs use more of my Grok usage. Set the schedule only after I answer.
 4. No bot ever posts, replies, quotes, likes, follows, unfollows or sends DMs. Bots only suggest. If the system has approval settings, set all of these to "always ask me".
 5. Keep outputs short. Think deeply only when the task needs it.
 6. When done, give me a table: bot name, schedule, output file, and anything it can't do.

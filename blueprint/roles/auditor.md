@@ -4,7 +4,7 @@
 
 **Best fit:** a different model from the Lead and the Builder, so it doesn't share their blind spots.
 
-**Runs:** every few hours (checks), weekly (report).
+**Runs (suggested, set your own):** every few hours (checks), weekly (report).
 
 **Writes:**
 - `qa/YYYY-MM-DD_auditor.md`: one card per problem: severity, target card id, writer, which rule it breaks

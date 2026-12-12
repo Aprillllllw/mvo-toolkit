@@ -2,6 +2,8 @@
 
 Pick the level that matches what you already have. You can move up later without starting over, because the folder and the rules stay the same.
 
+**Every schedule here is a suggestion.** How often each role runs, and when the Lead reports, is up to you. More runs use more of your AI usage. If an agent is setting this up for you, it should ask you for each run time and how often, and set nothing until you answer.
+
 ## What every level needs
 
 - [ ] **A shared folder.** Obsidian vault, Google Drive, Notion, or a Git repo. Copy [`memory/folder/`](memory/folder/) into it.
